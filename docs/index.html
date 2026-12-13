@@ -259,7 +259,9 @@ async function watch(hash, args, before, who) {
     let tx = null; try { tx = await reader.getTransaction({ hash }); } catch {}
     const name = String(tx?.statusName || "");
     if (["ACCEPTED", "FINALIZED"].includes(name)) {
-      const after = (await json("about", [])).checks;
+      // The read nodes catch up with an accepted round a little later, so look again before saying nothing was stored.
+      let after = before;
+      for (let k = 0; k < 12 && after <= before; k++) { try { after = (await json("about", [])).checks; } catch {} if (after <= before) { say(`Round accepted; reading the stored ruling ... ${link}`, "busy"); await sleep(5000); } }
       if (after > before) { render(await json("latest_for", [args[0], args[1]])); say(`Stored. The validators agreed. ${link}`, "good"); }
       else say(`The round finished without storing a ruling: GitHub did not answer in full, or the target is too broad. Nothing was stored; you can ask again. ${link}`, "bad");
       recent(); return;

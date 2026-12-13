@@ -1,0 +1,4 @@
+{
+  "outputDirectory": "docs",
+  "functions": { "api/check.mjs": { "maxDuration": 30, "includeFiles": "{scripts/net.mjs,deployment.json}" } }
+}

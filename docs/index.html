@@ -98,7 +98,7 @@ footer { padding: 34px 0 50px; color: var(--dim); font-size: 13.5px; border-top:
 
 <section id="check"><div class="wrap">
   <h2>Check a planned submission</h2>
-  <p class="lede">Reading needs no wallet. Asking writes a ruling, so it needs a wallet on GenLayer Bradbury with a little testnet GEN. A round takes one to three minutes.</p>
+  <p class="lede">No wallet needed. <b>Quick look</b> searches GitHub from your browser in a second. <b>Check it on GenLayer</b> stores a real ruling; we pay the testnet fee, and a round takes one to three minutes. You can still ask with your own wallet.</p>
   <div class="desk">
     <div class="card">
       <div class="presets" id="presets"></div>
@@ -112,7 +112,8 @@ footer { padding: 34px 0 50px; color: var(--dim); font-size: 13.5px; border-top:
       <div class="hint">A node id, or file and function. Searched as an exact phrase. A target named by more than 60 pull requests is refused as too broad.</div>
       <label for="summary">What it proves</label>
       <textarea id="summary" placeholder="40 to 1200 characters: the theorem, bound or finding."></textarea>
-      <div class="row"><button class="primary" id="ask">Check it on GenLayer</button><button id="look">Look up the latest check for this slug</button></div>
+      <div class="row"><button id="quick">Quick look on GitHub</button><button class="primary" id="ask">Check it on GenLayer, free</button></div>
+      <div class="row"><button id="askw">Ask with my wallet</button><button id="look">Latest check for this slug</button></div>
       <div class="status" id="status"></div>
     </div>
     <div class="card" id="result"><p class="empty">The ruling appears here: the verdict, and each pull request it relied on with its state on GitHub.</p></div>
@@ -197,6 +198,8 @@ const prLink = (repo, n) => `<a href="https://github.com/MuncleUscles/${repo}/pu
 function say(html, tone = "") { $("status").innerHTML = html; $("status").className = "status " + tone; }
 const view = async (fn, args) => reader.readContract({ address: DEP.address, functionName: fn, args });
 const json = async (fn, args) => JSON.parse(await view(fn, args));
+const RELAY = location.hostname.endsWith("vercel.app") ? "/api/check" : "https://duplicate-check.vercel.app/api/check";
+const STOPW = new Set("the and for with from into via proof prove proves formal lemma theorem exact exactly research note add new fix its are not all any".split(" "));
 
 $("addr").href = `${EXPLORER}/address/${DEP.address}`; $("addr").textContent = DEP.address;
 $("repo").innerHTML = REPOS.map((r) => `<option value="${r}">MuncleUscles/${r}</option>`).join("");
@@ -230,7 +233,7 @@ async function recent() {
 
 async function ensureWallet() {
   eip1193 = window.ethereum;
-  if (!eip1193) throw new Error("No wallet found. Reading needs none; to ask, use a browser with MetaMask.");
+  if (!eip1193) throw new Error("No wallet found. Use 'Check it on GenLayer, free' instead: it needs none.");
   if (!account) { const a = await eip1193.request({ method: "eth_requestAccounts" }); account = a && a[0]; $("connect").textContent = short(account); }
   const cur = await eip1193.request({ method: "eth_chainId" });
   if (String(cur).toLowerCase() !== CHAIN_ID_HEX) {
@@ -249,10 +252,41 @@ function local() {
   return null;
 }
 $("look").onclick = async () => { try { say("Reading ...", "busy"); render(await json("latest_for", [$("repo").value, $("slug").value.trim().toLowerCase()])); say(""); } catch (e) { say(esc(reasonOf(e)), "bad"); } };
+async function watch(hash, args, before, who) {
+  const link = `<a href="${EXPLORER}/tx/${hash}" target="_blank" rel="noopener">round</a>`;
+  for (let i = 0; i < 200; i++) {
+    await sleep(6000);
+    let tx = null; try { tx = await reader.getTransaction({ hash }); } catch {}
+    const name = String(tx?.statusName || "");
+    if (["ACCEPTED", "FINALIZED"].includes(name)) {
+      const after = (await json("about", [])).checks;
+      if (after > before) { render(await json("latest_for", [args[0], args[1]])); say(`Stored. The validators agreed. ${link}`, "good"); }
+      else say(`The round finished without storing a ruling: GitHub did not answer in full, or the target is too broad. Nothing was stored; you can ask again. ${link}`, "bad");
+      recent(); return;
+    }
+    if (["UNDETERMINED", "CANCELED", "LEADER_TIMEOUT", "VALIDATORS_TIMEOUT"].includes(name)) { say(`The validators did not agree (${name}); nothing stored. Ask again. ${link}`, "bad"); return; }
+    say(`${who}Validators are reading GitHub and judging ... ${(i + 1) * 6}s, ${name || "waiting for the network"}. ${link}`, "busy");
+  }
+}
+const argsNow = () => [$("repo").value, $("slug").value.trim().toLowerCase(), $("target").value.trim(), $("summary").value.trim()];
+function lock(on) { for (const id of ["ask", "askw"]) $(id).disabled = on; }
+
 $("ask").onclick = async () => {
   const bad = local(); if (bad) { say(bad, "bad"); return; }
-  const args = [$("repo").value, $("slug").value.trim().toLowerCase(), $("target").value.trim(), $("summary").value.trim()];
-  $("ask").disabled = true;
+  const args = argsNow(); lock(true);
+  try {
+    say("Sending your request to GenLayer ...", "busy");
+    const before = (await json("about", [])).checks;
+    const r = await fetch(RELAY, { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify({ repo: args[0], slug: args[1], target: args[2], summary: args[3] }) });
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok || !out.hash) throw new Error(out.error || `the free relay answered ${r.status}`);
+    await watch(out.hash, args, before, "Sent for free (the fee is ours). ");
+  } catch (e) { say(esc(reasonOf(e)) + " You can also ask with your own wallet.", "bad"); }
+  finally { lock(false); }
+};
+$("askw").onclick = async () => {
+  const bad = local(); if (bad) { say(bad, "bad"); return; }
+  const args = argsNow(); lock(true);
   try {
     await ensureWallet();
     const before = (await json("about", [])).checks;
@@ -260,22 +294,38 @@ $("ask").onclick = async () => {
     const q = await gl.estimateTransactionFees();
     say("Approve the request in your wallet ...", "busy");
     const hash = await gl.writeContract({ address: DEP.address, functionName: "check", args, value: 0n, fees: { distribution: q.distribution, feeValue: q.feeValue } });
-    const link = `<a href="${EXPLORER}/tx/${hash}" target="_blank" rel="noopener">round</a>`;
-    for (let i = 0; i < 200; i++) {
-      await sleep(6000);
-      let tx = null; try { tx = await reader.getTransaction({ hash }); } catch {}
-      const name = String(tx?.statusName || "");
-      if (["ACCEPTED", "FINALIZED"].includes(name)) {
-        const after = (await json("about", [])).checks;
-        if (after > before) { render(await json("latest_for", [args[0], args[1]])); say(`Stored. The validators agreed. ${link}`, "good"); }
-        else say(`The round finished without storing a ruling: GitHub did not answer in full, or the target is too broad. Nothing was stored; you can ask again. ${link}`, "bad");
-        recent(); return;
-      }
-      if (["UNDETERMINED", "CANCELED", "LEADER_TIMEOUT", "VALIDATORS_TIMEOUT"].includes(name)) { say(`The validators did not agree (${name}); nothing stored. Ask again. ${link}`, "bad"); return; }
-      say(`Validators are reading GitHub and judging ... ${(i + 1) * 6}s, ${name || "waiting for the network"}. ${link}`, "busy");
-    }
+    await watch(hash, args, before, "");
   } catch (e) { say(esc(reasonOf(e)), "bad"); }
-  finally { $("ask").disabled = false; }
+  finally { lock(false); }
+};
+
+// Quick look: the same two GitHub searches the court runs, from the visitor's own browser. Instant, stores nothing,
+// and it is not a ruling: it lists what exists, it does not judge whether it is the same claim.
+$("quick").onclick = async () => {
+  const repo = $("repo").value, slug = $("slug").value.trim().toLowerCase(), target = $("target").value.trim();
+  if (target.length < 3 && slug.length < 3) { say("Fill in a slug or a target first.", "bad"); return; }
+  const base = `repo:MuncleUscles/${repo} is:pr `;
+  const words = slug.split("-").filter((w, i, a) => w.length >= 3 && !STOPW.has(w) && a.indexOf(w) === i).slice(0, 4);
+  const qs = [];
+  if (target.length >= 3) qs.push(base + `"${target.replace(/"/g, "")}"`);
+  if (words.length) qs.push(base + words.join(" "));
+  say("Searching GitHub ...", "busy");
+  try {
+    const pool = new Map();
+    for (const q of qs) {
+      const r = await fetch(`https://api.github.com/search/issues?per_page=30&sort=created&order=desc&q=${encodeURIComponent(q)}`, { headers: { Accept: "application/vnd.github+json" } });
+      if (r.status === 403 || r.status === 429) throw new Error("GitHub allows ten searches a minute without a login; wait a minute and try again.");
+      if (!r.ok) throw new Error(`GitHub answered ${r.status}`);
+      for (const it of (await r.json()).items || []) if (it.pull_request) pool.set(it.number, it);
+    }
+    const hits = [...pool.values()].sort((x, y) => y.number - x.number);
+    const st = (it) => it.pull_request.merged_at ? "merged" : it.state === "open" ? "open" : "closed";
+    $("result").innerHTML = `<div class="stamp">QUICK LOOK</div>
+      <div class="meta">${hits.length} pull request${hits.length === 1 ? "" : "s"} on MuncleUscles/${esc(repo)} name the target or share the slug's words (${esc(words.join(" ")) || "no distinctive words"}).<br>
+      This is a plain GitHub search, not a ruling. Read the titles, then use <b>Check it on GenLayer</b> for a stored verdict.</div>
+      ${hits.length ? `<ul class="prs">${hits.slice(0, 40).map((it) => `<li>${prLink(repo, it.number)}<span class="tag ${st(it)}">${st(it)}</span><span>${esc(it.title)}</span></li>`).join("")}</ul>` : `<p class="empty">Nothing on GitHub names it. It looks new; a GenLayer check will confirm.</p>`}`;
+    say("");
+  } catch (e) { say(esc(reasonOf(e)), "bad"); }
 };
 
 $("checks").innerHTML = PROOF.checks.map((c) => `<li class="${c.ok ? "" : "no"}">${esc(c.label)}</li>`).join("") || `<li class="no">The proof has not been run yet.</li>`;

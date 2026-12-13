@@ -1,0 +1,140 @@
+<script type="module">
+import { createClient } from "https://esm.sh/genlayer-js@2.1.0?bundle";
+import { testnetBradbury } from "https://esm.sh/genlayer-js@2.1.0/chains?bundle";
+
+const DEP = __DEP__;
+const PROOF = __PROOF__;
+const RPC = "https://rpc.bradbury.genlayer.com", CHAIN_RPC = "https://rpc.testnet-chain.genlayer.com";
+const EXPLORER = "https://scan.bradbury.genlayer.com";
+const CHAIN_ID_HEX = "0x107d";
+const CHAIN_PARAMS = { chainId: CHAIN_ID_HEX, chainName: "GenLayer Bradbury", nativeCurrency: { name: "GEN", symbol: "GEN", decimals: 18 }, rpcUrls: [CHAIN_RPC], blockExplorerUrls: ["https://scan.testnet-chain.genlayer.com"] };
+const REPOS = ["verified-ethereum", "keccak-proving", "pq-evm-blueprints", "post-quantum-signatures", "pq-ratchets"];
+const PRESETS = [
+  { name: "A merged result, asked again", repo: "pq-evm-blueprints", slug: "tweak-encoding-injective-xmss-sphincs", target: "W3C.TweakableHashDomainSep",
+    summary: "Kernel checked proof that the tweak encoding of leanXMSS addresses and leanSPHINCS ADRS values into one integer space is injective, so tweaks of the two schemes never collide." },
+  { name: "A new bound on a proved function", repo: "verified-ethereum", slug: "leanvm-first-nonce-termination-bound", target: "first_nonce",
+    summary: "Proves that leanVM's batched first_nonce search terminates and that the number of loop iterations is at most the nonce range divided by the batch width, rounded up." },
+  { name: "Your own", repo: "keccak-proving", slug: "", target: "", summary: "" },
+];
+
+const reader = createClient({ chain: testnetBradbury, endpoint: RPC });
+let account = null, eip1193 = null;
+const realFetch = window.fetch.bind(window);
+// The node answers reads only, so sends go to GenLayer Chain's own endpoint; the SDK quotes fees with an eth_call that has
+// no sender, which the node refuses, so the connected account is filled in. The node refuses CORS preflight, so its
+// requests go as text/plain. A read refused as over the limit was never answered, so it is asked again; a send never is.
+window.fetch = async (input, init) => {
+  let url = input;
+  if (init && typeof init.body === "string") {
+    if (String(input).startsWith(RPC) && init.body.includes('"eth_send')) url = CHAIN_RPC;
+    if (account && init.body.includes('"eth_call"')) {
+      const body = JSON.parse(init.body);
+      for (const req of Array.isArray(body) ? body : [body]) if (req.method === "eth_call" && req.params?.[0] && !req.params[0].from) req.params[0].from = account;
+      init = { ...init, body: JSON.stringify(body) };
+    }
+  }
+  if (String(url).startsWith(RPC) && init) { const h = new Headers(init.headers || {}); h.set("content-type", "text/plain"); init = { ...init, headers: h }; }
+  const read = init && typeof init.body === "string" && !init.body.includes('"eth_send');
+  for (let i = 0; ; i++) {
+    const res = await realFetch(url, init);
+    if (!read || i >= 8 || !/rate limit|exceeds defined limit|"code":-32603/i.test(await res.clone().text())) return res;
+    await new Promise((r) => setTimeout(r, 1200 * (i + 1) + Math.random() * 800));
+  }
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const short = (a) => (a ? `${String(a).slice(0, 6)}...${String(a).slice(-4)}` : "");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const prLink = (repo, n) => `<a href="https://github.com/MuncleUscles/${repo}/pull/${n}" target="_blank" rel="noopener">#${n}</a>`;
+function say(html, tone = "") { $("status").innerHTML = html; $("status").className = "status " + tone; }
+const view = async (fn, args) => reader.readContract({ address: DEP.address, functionName: fn, args });
+const json = async (fn, args) => JSON.parse(await view(fn, args));
+
+$("addr").href = `${EXPLORER}/address/${DEP.address}`; $("addr").textContent = DEP.address;
+$("repo").innerHTML = REPOS.map((r) => `<option value="${r}">MuncleUscles/${r}</option>`).join("");
+$("presets").innerHTML = PRESETS.map((p, i) => `<button data-i="${i}">${esc(p.name)}</button>`).join("");
+$("presets").onclick = (e) => { const p = PRESETS[e.target.dataset.i]; if (!p) return; $("repo").value = p.repo; $("slug").value = p.slug; $("target").value = p.target; $("summary").value = p.summary; };
+{ const u = new URLSearchParams(location.search); if (REPOS.includes(u.get("repo"))) $("repo").value = u.get("repo"); for (const k of ["slug", "target", "summary"]) if (u.get(k)) $(k).value = u.get(k).slice(0, 1200); }
+$("snippet").textContent = `# In your own GenLayer contract: pay or accept only work that is new.
+dc = gl.get_contract_at(gl.Address("${DEP.address}"))
+ok = dc.view().is_novel_for(check_id, "pq-evm-blueprints", "W3C.TweakableHashDomainSep")
+rec = json.loads(dc.view().get_check(check_id))
+fresh = now - rec["checked_at"] < 86400   # a pull request opened after the check is not covered`;
+
+function render(rec) {
+  if (!rec || rec.exists === false) { $("result").innerHTML = `<p class="empty">No check stored for that slug yet.</p>`; return; }
+  const items = rec.matched.map((m) => `<li>${prLink(rec.repo, m.n)}<span class="tag ${m.state}">${m.state}</span><span><span class="tag ${m.label}">${m.label}</span> ${esc(m.title)}</span></li>`).join("");
+  $("result").innerHTML = `<div class="stamp v-${rec.verdict}">${rec.verdict}</div>
+    <div class="meta">check #${rec.id} on MuncleUscles/${esc(rec.repo)} | slug <b>${esc(rec.slug)}</b> | target <b>${esc(rec.target)}</b><br>
+    compared with ${rec.candidates.length} pull requests opened before ${esc(rec.cutoff)} (${rec.found.target} name the target, ${rec.found.words} match the slug's words) | asked by ${short(rec.submitter)}<br>
+    candidates digest <span class="mono">${rec.source.slice(0, 16)}...</span> | record digest <span class="mono">${rec.digest.slice(0, 16)}...</span></div>
+    ${items ? `<ul class="prs">${items}</ul>` : `<p class="empty">No pull request claims or overlaps it.</p>`}`;
+}
+
+async function recent() {
+  try {
+    const pg = await json("page", [0, 30]);
+    $("rows").innerHTML = pg.items.length ? pg.items.map((r) => `<tr><td>${r.id}</td><td>${esc(r.repo)}</td><td><b>${esc(r.slug)}</b><br><span class="mono">${esc(r.target)}</span></td>
+      <td><span class="v-${r.verdict}"><b>${r.verdict}</b></span></td><td>${r.matched.map((m) => prLink(r.repo, m.n) + (m.label === "same" ? " (same)" : "")).join(", ") || "none"}</td></tr>`).join("")
+      : `<tr><td colspan="5" class="empty">No checks yet.</td></tr>`;
+  } catch (e) { $("rows").innerHTML = `<tr><td colspan="5" class="empty">The public RPC did not answer; reload in a moment.</td></tr>`; }
+}
+
+async function ensureWallet() {
+  eip1193 = window.ethereum;
+  if (!eip1193) throw new Error("No wallet found. Reading needs none; to ask, use a browser with MetaMask.");
+  if (!account) { const a = await eip1193.request({ method: "eth_requestAccounts" }); account = a && a[0]; $("connect").textContent = short(account); }
+  const cur = await eip1193.request({ method: "eth_chainId" });
+  if (String(cur).toLowerCase() !== CHAIN_ID_HEX) {
+    try { await eip1193.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN_ID_HEX }] }); }
+    catch (err) { if (err && (err.code === 4902 || err.code === -32603)) await eip1193.request({ method: "wallet_addEthereumChain", params: [CHAIN_PARAMS] }); else throw err; }
+  }
+}
+const reasonOf = (e) => (e?.code === 4001 || e?.code === "ACTION_REJECTED") ? "Rejected in the wallet." : String(e?.shortMessage || e?.message || e).slice(0, 220);
+$("connect").onclick = async () => { try { await ensureWallet(); say("Connected " + short(account) + " on GenLayer Bradbury.", "good"); } catch (e) { say(esc(reasonOf(e)), "bad"); } };
+
+function local() {
+  const s = $("summary").value.trim().replace(/\s+/g, " "), slug = $("slug").value.trim().toLowerCase(), target = $("target").value.trim();
+  if (!/^[a-z0-9][a-z0-9-]{2,79}$/.test(slug)) return "Slug: 3 to 80 characters of a-z, 0-9 and -.";
+  if (!/^[A-Za-z0-9][A-Za-z0-9 ._:/#()-]{2,99}$/.test(target)) return "Target: 3 to 100 characters, a node id or file::function, no quotes.";
+  if (s.length < 40 || s.length > 1200) return "What it proves: 40 to 1200 characters.";
+  return null;
+}
+$("look").onclick = async () => { try { say("Reading ...", "busy"); render(await json("latest_for", [$("repo").value, $("slug").value.trim().toLowerCase()])); say(""); } catch (e) { say(esc(reasonOf(e)), "bad"); } };
+$("ask").onclick = async () => {
+  const bad = local(); if (bad) { say(bad, "bad"); return; }
+  const args = [$("repo").value, $("slug").value.trim().toLowerCase(), $("target").value.trim(), $("summary").value.trim()];
+  $("ask").disabled = true;
+  try {
+    await ensureWallet();
+    const before = (await json("about", [])).checks;
+    const gl = createClient({ chain: testnetBradbury, endpoint: RPC, account, provider: eip1193 });
+    const q = await gl.estimateTransactionFees();
+    say("Approve the request in your wallet ...", "busy");
+    const hash = await gl.writeContract({ address: DEP.address, functionName: "check", args, value: 0n, fees: { distribution: q.distribution, feeValue: q.feeValue } });
+    const link = `<a href="${EXPLORER}/tx/${hash}" target="_blank" rel="noopener">round</a>`;
+    for (let i = 0; i < 200; i++) {
+      await sleep(6000);
+      let tx = null; try { tx = await reader.getTransaction({ hash }); } catch {}
+      const name = String(tx?.statusName || "");
+      if (["ACCEPTED", "FINALIZED"].includes(name)) {
+        const after = (await json("about", [])).checks;
+        if (after > before) { render(await json("latest_for", [args[0], args[1]])); say(`Stored. The validators agreed. ${link}`, "good"); }
+        else say(`The round finished without storing a ruling: GitHub did not answer in full, or the target is too broad. Nothing was stored; you can ask again. ${link}`, "bad");
+        recent(); return;
+      }
+      if (["UNDETERMINED", "CANCELED", "LEADER_TIMEOUT", "VALIDATORS_TIMEOUT"].includes(name)) { say(`The validators did not agree (${name}); nothing stored. Ask again. ${link}`, "bad"); return; }
+      say(`Validators are reading GitHub and judging ... ${(i + 1) * 6}s, ${name || "waiting for the network"}. ${link}`, "busy");
+    }
+  } catch (e) { say(esc(reasonOf(e)), "bad"); }
+  finally { $("ask").disabled = false; }
+};
+
+$("checks").innerHTML = PROOF.checks.map((c) => `<li class="${c.ok ? "" : "no"}">${esc(c.label)}</li>`).join("") || `<li class="no">The proof has not been run yet.</li>`;
+if (PROOF.checks.length) $("proof-lede").textContent = `${PROOF.checks.filter((c) => c.ok).length} of ${PROOF.checks.length} checks passed against the real ETHPQ repositories on GenLayer Bradbury.`;
+if (window.ethereum) window.ethereum.request({ method: "eth_accounts" }).then((a) => { if (a && a[0]) { account = a[0]; eip1193 = window.ethereum; $("connect").textContent = short(account); } }).catch(() => {});
+recent();
+</script>
+</body>
+</html>

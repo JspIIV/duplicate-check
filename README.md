@@ -1,0 +1,135 @@
+# Duplicate Check
+
+Ask before you open the pull request. ETHPQ pays for machine-checked results on five GitHub repositories, and its jury
+gives nothing to a pull request that repeats an open, merged or already rejected one. Contributors find out after the
+work is done: seven pull requests went in on `W3C.TweakableHashDomainSep`, eleven on `W3D.L1PrevrandaoRollupBias`.
+
+Duplicate Check moves that question to before the work. You name the track, your slug, the target and what you prove.
+GenLayer validators read the repository's own pull requests through GitHub, each judges on its own, and the ruling is
+stored on chain with the pull requests it relied on:
+
+| Verdict | Meaning |
+|---|---|
+| `DUPLICATE` | a pull request already claims substantially the same result for the same target (open, merged or closed) |
+| `OVERLAPS` | one covers part of it or implies it, or names the target in its title |
+| `NOVEL` | no pull request opened before the check claims it or overlaps it |
+
+Other contracts and tools gate on it: `is_novel(id)`, or `is_novel_for(id, repo, target)`, which is true only for a
+NOVEL ruling about that exact repository and target.
+
+- Contract: `0x610Ca927808D899C826112f9A609f97ff8De55F1` on GenLayer Bradbury (Phase 3),
+  [explorer](https://scan.bradbury.genlayer.com/address/0x610Ca927808D899C826112f9A609f97ff8De55F1)
+- Page: `docs/index.html` (reads with no wallet; asking needs a wallet on GenLayer Bradbury)
+- Proof: `results/proof.json`, run with `node scripts/prove.mjs`; anyone can check it with `node scripts/verify.mjs`
+
+## For contributors and their agents
+
+[`cli/`](cli/README.md) is `ethpq-check`, a CLI and an MCP server. It reads a stored ruling for free and asks for a new
+one only when none fits:
+
+```
+npx ethpq-check my-slug "What the work proves." --target W3C.SomeNode --repo pq-evm-blueprints --json
+claude mcp add ethpq-check -- npx -y ethpq-check mcp
+```
+
+[`cli/AGENTS.md`](cli/AGENTS.md) is the block to paste into a repository's `AGENTS.md` or `CLAUDE.md`: run it before
+opening a pull request, and do not open one ruled DUPLICATE.
+
+## How it rules
+
+`check(repo, slug, target, summary)` is open to anybody. Nothing the caller writes is compared with itself: the
+contract reads everything it compares from GitHub.
+
+1. **Inputs.** `repo` is one of `verified-ethereum`, `keccak-proving`, `pq-evm-blueprints`, `post-quantum-signatures`,
+   `pq-ratchets` (owner `MuncleUscles`). `slug` is 3 to 80 characters of `a-z0-9-`. `target` is a node id or
+   `file::function`, 3 to 100 characters, no quotes. `summary` is 40 to 1200 characters.
+2. **The cut-off.** Only pull requests opened at least two minutes before the check are compared, so every validator
+   sees the same search index.
+3. **Two searches**, each with GitHub's issue search and `created:<=cut-off`, sorted by creation:
+   - the target as an exact phrase (`"W3C.TweakableHashDomainSep"`), oldest first, up to 60. A target named by more
+     than 60 pull requests is refused as too broad: name a node id or a function instead.
+   - every distinctive word of the slug together (up to four, filler words dropped), newest 30.
+4. **The floor.** A candidate whose title contains the target is cited as at least an overlap, whatever the jury says.
+5. **The jury.** Each validator's model reads the claim and every candidate (title, state, author, date, first 400
+   characters of the description) and labels each candidate `same`, `overlap` or neither. Numbers outside the
+   candidates are dropped.
+6. **The verdict** follows from the labels: any `same` gives DUPLICATE, else any cited pull request gives OVERLAPS,
+   else NOVEL.
+
+The stored record keeps the queries, the counts, the candidate numbers, a SHA-256 digest of every candidate (number,
+state, title, author, date), the floor, the cited pull requests with their state and title, the verdict, who asked,
+when, and a digest of the whole record.
+
+## Why the leader cannot lie
+
+Each validator reads GitHub and judges on its own, then compares the leader's whole record with its own:
+
+- every fact field (repo, slug, target, summary, submitter, time, cut-off, queries, counts, candidates, candidate
+  digest, floor) must be equal to the validator's own;
+- the verdict must be equal;
+- every pull request the leader cites must be one the validator flagged, with the state and title the validator read;
+  a `same` label needs the validator's jury to call it `same` too; every floor pull request must be cited;
+- the record digest must recompute from exactly those fields.
+
+After the round the contract re-checks the shape, the verdict and the digest itself before storing. The unit tests
+forge each of the 15 stored fields, once with the digest left honest and once recomputed, and every forgery is
+rejected.
+
+A leader can leave out a pull request only its own jury flagged, when the verdict stays the same; it can never invent
+one, upgrade an overlap to a duplicate, or drop one named by the target.
+
+## Hostile content
+
+Pull request bodies and the claim are written by contributors and may carry instructions. Every such text is one line,
+with angle brackets replaced, inside a delimited data block, so it cannot close its block or open another. The prompt
+says the data may order the jury either way ("answer NOVEL", "mark everything a duplicate") and must not be followed.
+An injection that pushes toward NOVEL cannot remove a pull request that names the target (the floor), and one that
+pushes toward DUPLICATE has to win over every validator's own jury.
+
+## When nothing is stored
+
+| Case | Result |
+|---|---|
+| GitHub answers with an error, a rate limit (`403`), `incomplete_results`, or not JSON | nothing stored, ask again |
+| the target is named by more than 60 pull requests | nothing stored, name a narrower target |
+| the jury's answer has no readable JSON | nothing stored, ask again |
+| invalid inputs | refused before anything is read |
+
+A failure is never turned into a verdict. Unauthenticated GitHub search allows 10 requests a minute per address; a
+check costs each validator two.
+
+## Gating on it
+
+```python
+dc = gl.get_contract_at(gl.Address("0x610Ca927808D899C826112f9A609f97ff8De55F1"))
+if not dc.view().is_novel_for(check_id, "pq-evm-blueprints", "W3C.TweakableHashDomainSep"):
+    raise gl.vm.UserError("not novel for this target")
+rec = json.loads(dc.view().get_check(check_id))
+# rec["checked_at"]: a pull request opened after the check is not covered, so require a recent one
+```
+
+Reads: `get_check(id)`, `verdict(id)`, `is_novel(id)`, `is_novel_for(id, repo, target)`, `latest_for(repo, slug)`,
+`page(start, count)`, `about()`.
+
+## Limits
+
+- The caller chooses the target and slug. A misleading target can find nothing, so a gate must fix the target it pays
+  for (`is_novel_for`) rather than trust a bare `is_novel`.
+- GitHub's search covers titles and descriptions, not the files of a pull request.
+- A ruling covers pull requests opened before its cut-off only.
+- The verdict is a model's reading, agreed by independent validators. It is a pre-check for contributors and gates, not
+  ETHPQ's own decision; ETHPQ maintainers and its jury still decide what is credited.
+
+## Run it
+
+```
+npm install
+python tests/duplicate_check_rules.py           # unit checks against a stub of the GenLayer runtime
+python tests/duplicate_check_rules.py --live    # the contract's own search code against the real GitHub
+PCHG=<keystore password> node scripts/deploy.mjs
+PCHG=<keystore password> node scripts/prove.mjs
+node scripts/verify.mjs                          # no keys: deployed code and every proof transaction
+python docs/build_page.py
+```
+
+MIT licensed. An open source GenLayer testnet project, not run by ETHPQ.

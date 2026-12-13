@@ -1,0 +1,67 @@
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="#"><img src="logo.svg" alt="" /> Duplicate Check</a>
+  <nav><a href="#check">Check</a><a href="#recent">Recent</a><a href="#gate">Gate on it</a><a href="#proof">Proof</a><a href="https://github.com/JspIIV/duplicate-check" target="_blank" rel="noopener">Code</a></nav>
+  <button id="connect">Connect wallet</button>
+</div></header>
+<main>
+<div class="wrap hero">
+  <h1>Has somebody <em>already claimed</em> it? Ask before you open the pull request.</h1>
+  <p>ETHPQ pays for machine-checked results on five GitHub repositories, and its jury gives nothing to a pull request that repeats an open, merged or rejected one. Contributors find out after the work is done.</p>
+  <p>Duplicate Check asks first. You name the track, your slug, the target and what you prove. GenLayer validators read the repository's own pull requests through GitHub, each judges on its own, and the ruling is stored on chain with the pull requests it relied on.</p>
+  <div class="facts">
+    <div class="fact"><b>You supply no list</b><span>The contract searches GitHub itself, for the target's exact name and for your slug's words. Nothing you write is compared with itself.</span></div>
+    <div class="fact"><b>Every field checked</b><span>A validator accepts the leader's record only if every stored field matches its own reading; a cited pull request must be one it flagged too.</span></div>
+    <div class="fact"><b>Other contracts gate on it</b><span><code>is_novel_for(id, repo, target)</code> is true only for a NOVEL ruling about that exact target.</span></div>
+  </div>
+</div>
+
+<section id="check"><div class="wrap">
+  <h2>Check a planned submission</h2>
+  <p class="lede">Reading needs no wallet. Asking writes a ruling, so it needs a wallet on GenLayer Bradbury with a little testnet GEN. A round takes one to three minutes.</p>
+  <div class="desk">
+    <div class="card">
+      <div class="presets" id="presets"></div>
+      <label for="repo">Track</label>
+      <select id="repo"></select>
+      <label for="slug">Slug</label>
+      <input id="slug" placeholder="my-claim-slug" spellcheck="false" />
+      <div class="hint">As in research/submissions/&lt;slug&gt;.json. Its distinctive words are searched together.</div>
+      <label for="target">Target</label>
+      <input id="target" placeholder="W3C.TweakableHashDomainSep or file::function" spellcheck="false" />
+      <div class="hint">A node id, or file and function. Searched as an exact phrase. A target named by more than 60 pull requests is refused as too broad.</div>
+      <label for="summary">What it proves</label>
+      <textarea id="summary" placeholder="40 to 1200 characters: the theorem, bound or finding."></textarea>
+      <div class="row"><button class="primary" id="ask">Check it on GenLayer</button><button id="look">Look up the latest check for this slug</button></div>
+      <div class="status" id="status"></div>
+    </div>
+    <div class="card" id="result"><p class="empty">The ruling appears here: the verdict, and each pull request it relied on with its state on GitHub.</p></div>
+  </div>
+</div></section>
+
+<section id="recent"><div class="wrap">
+  <h2>Recent checks</h2>
+  <p class="lede">Every stored ruling, newest first, read straight from the contract.</p>
+  <div class="card"><table><thead><tr><th>#</th><th>Track</th><th>Slug and target</th><th>Verdict</th><th>Relied on</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">Reading the contract ...</td></tr></tbody></table></div>
+</div></section>
+
+<section id="gate"><div class="wrap">
+  <h2>Gate on it</h2>
+  <p class="lede">A bounty, a review bot or a CI step can refuse work that repeats an existing pull request. Fix the target yourself and check the ruling is fresh.</p>
+  <pre id="snippet"></pre>
+  <div class="three">
+    <div class="fact"><b>DUPLICATE</b><span>A pull request already claims the same result for the same target, open, merged or closed.</span></div>
+    <div class="fact"><b>OVERLAPS</b><span>One covers part of it, or names the target in its title. That floor holds whatever the jury says.</span></div>
+    <div class="fact"><b>NOVEL</b><span>No pull request opened before the check claims it or overlaps it.</span></div>
+  </div>
+</div></section>
+
+<section id="proof"><div class="wrap">
+  <h2>Proved on chain</h2>
+  <p class="lede" id="proof-lede">Run against the real ETHPQ repositories on GenLayer Bradbury.</p>
+  <ul class="checks" id="checks"></ul>
+</div></section>
+</main>
+<footer><div class="wrap">
+  Duplicate Check is an open source GenLayer testnet project, not run by ETHPQ. Contract <a id="addr" target="_blank" rel="noopener"></a>. Rulings read GitHub at the time of the check; a pull request opened later is not covered.
+</div></footer>

@@ -1,0 +1,11 @@
+{
+  "name": "ethpq-check",
+  "version": "0.1.0",
+  "description": "Ask before you open an ETHPQ pull request: a GenLayer ruling (DUPLICATE, OVERLAPS or NOVEL) on whether your claim repeats one already submitted. CLI and MCP server.",
+  "type": "module",
+  "bin": { "ethpq-check": "bin/ethpq-check.mjs" },
+  "files": ["bin", "src", "README.md", "AGENTS.md"],
+  "engines": { "node": ">=18" },
+  "dependencies": { "genlayer-js": "^2.1.0" },
+  "license": "MIT"
+}

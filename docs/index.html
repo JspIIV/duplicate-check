@@ -198,7 +198,7 @@ const prLink = (repo, n) => `<a href="https://github.com/MuncleUscles/${repo}/pu
 function say(html, tone = "") { $("status").innerHTML = html; $("status").className = "status " + tone; }
 const view = async (fn, args) => reader.readContract({ address: DEP.address, functionName: fn, args });
 const json = async (fn, args) => JSON.parse(await view(fn, args));
-const RELAY = location.hostname.endsWith("vercel.app") ? "/api/check" : "https://duplicate-check.vercel.app/api/check";
+const RELAY = location.hostname.endsWith("vercel.app") ? "/api/check" : "https://duplicate-check-pi.vercel.app/api/check";
 const STOPW = new Set("the and for with from into via proof prove proves formal lemma theorem exact exactly research note add new fix its are not all any".split(" "));
 
 $("addr").href = `${EXPLORER}/address/${DEP.address}`; $("addr").textContent = DEP.address;

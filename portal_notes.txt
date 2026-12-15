@@ -1,21 +1,7 @@
 Duplicate Check: ask GenLayer whether a planned ETHPQ pull request repeats one already submitted, before doing the work.
 
-ETHPQ pays for machine-checked results on five GitHub repositories (verified-ethereum, keccak-proving, pq-evm-blueprints, post-quantum-signatures, pq-ratchets), and a pull request that repeats an open, merged or closed one earns nothing. Contributors only learn that after the work is done.
+ETHPQ gives nothing to a pull request that repeats an open, merged or closed one, and contributors learn that after the work is done. Here they name the track, a slug, the target and what they prove. The contract searches the repository's own pull requests on GitHub, so the asker supplies no list. Each GenLayer validator reads them and judges on its own, and the round stores DUPLICATE, OVERLAPS or NOVEL with the pull requests it relied on. A GitHub error or rate limit stores nothing: a failure never becomes a verdict.
 
-A contributor submits the track, a slug, the target (a node id or file::function) and what the work proves. The contract itself searches the repository's own pull requests on GitHub: the target as an exact phrase, and the slug's distinctive words together, only pull requests opened before a fixed cut-off. Each GenLayer validator reads GitHub and judges on its own, then rules DUPLICATE, OVERLAPS or NOVEL and names the pull requests it relied on. The ruling is stored on chain.
+No wallet is needed: the page pays the testnet fee. Agents ask through a command line tool or an MCP server. Other contracts gate on is_novel_for(id, repo, target), so a bounty can refuse work that is not new.
 
-Why it cannot be gamed
-- The caller supplies no comparison list. Everything compared is read from GitHub by the contract.
-- Validators check the leader's whole record: every stored field must match their own reading, every cited pull request must be one they flagged with the same state and title, and the record digest must recompute. The contract re-checks shape, verdict and digest again before storing.
-- A pull request whose title names the target is always cited, whatever the model says.
-- Contributor text (pull request bodies and the claim) is treated as data and hardened against instructions in both directions: pushing toward NOVEL and pushing toward DUPLICATE.
-- A GitHub error, rate limit, incomplete search, too broad target or unreadable jury answer stores nothing. A failure never becomes a verdict.
-
-Reusable as a gate
-is_novel_for(id, repo, target) is true only for a NOVEL ruling about that exact repository and target, so a bounty or review contract can refuse work that is not new. latest_for(repo, slug), get_check(id) and page(start, count) read the rest.
-
-Contract on GenLayer Bradbury: 0x610Ca927808D899C826112f9A609f97ff8De55F1
-Proved on chain against the real ETHPQ repositories (results/proof.json, anyone can re-check it with scripts/verify.mjs), with unit checks for every forged field and for injection in both directions.
-A wallet page reads every ruling with no wallet and lets anyone ask with one.
-
-It is a pre-check for contributors and gates, not ETHPQ's own decision.
+Covers five ETHPQ repositories. It is a pre-check for contributors, not ETHPQ's own decision.

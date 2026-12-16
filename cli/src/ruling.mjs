@@ -1,5 +1,6 @@
 // Duplicate Check: look a ruling up with free view calls, and ask for a new one only when none fits.
 import { reader, signer, EXPLORER } from './net.mjs';
+import { ownRuling } from './own.mjs';
 
 export const CONTRACT = process.env.ETHPQ_CHECK_CONTRACT || '0x610Ca927808D899C826112f9A609f97ff8De55F1';
 export const PAGE = process.env.ETHPQ_CHECK_PAGE || 'https://jspiiv.github.io/duplicate-check/';
@@ -27,6 +28,32 @@ export async function getRuling({ repo = 'verified-ethereum', slug, id }) {
   if (id != null) rec = await view('get_check', [Number(id)]);
   else { const r = normalise({ repo, slug }); rec = await view('latest_for', [r.repo, r.slug]); }
   return rec && rec.exists !== false ? rec : null;
+}
+
+// Wait for one transaction and return the ruling it stored itself, read from its own round output and get_check(id).
+// Never falls back to latest_for: another check of the same slug may land while this one is still being watched.
+export async function settle(hash, log = () => {}) {
+  let name = '';
+  for (let i = 0; i < 120; i++) {
+    await sleep(6000);
+    let tx = null;
+    try { tx = await reader().getTransaction({ hash }); } catch {}
+    name = String(tx?.statusName || '');
+    if (['ACCEPTED', 'FINALIZED'].includes(name)) break;
+    if (['UNDETERMINED', 'CANCELED', 'LEADER_TIMEOUT', 'VALIDATORS_TIMEOUT'].includes(name)) return { none: `the validators did not agree (${name})` };
+    if (i % 5 === 4) log(`validators are reading GitHub ... ${name || 'waiting'}`);
+  }
+  if (!['ACCEPTED', 'FINALIZED'].includes(name)) return { none: 'no answer from the network yet', final: true, tx: hash };
+  const receipt = await reader().request({ method: 'gen_getTransactionReceipt', params: [{ txID: hash }] });
+  return ownRuling(receipt, (id) => view('get_check', [id]));
+}
+
+// The ruling a given transaction stored (for example one sent by the page's relay), or NONE with the reason.
+export async function rulingOfTx(hash) {
+  if (!/^0x[0-9a-fA-F]{64}$/.test(String(hash))) throw new Error('tx: a 0x transaction hash');
+  const receipt = await reader().request({ method: 'gen_getTransactionReceipt', params: [{ txID: hash }] });
+  const out = await ownRuling(receipt, (id) => view('get_check', [id]));
+  return out.ruling ? { ...brief(out.ruling, 'stored'), tx: hash } : { status: 'NONE', tx: hash, message: `no ruling stored by this transaction: ${out.none}` };
 }
 
 export function brief(rec, source) {
@@ -63,22 +90,13 @@ export async function checkClaim({ repo, slug, target, summary, maxAgeDays = 14,
   }
   const { client, address } = signer(key);
   for (let attempt = 1; attempt <= retries + 1; attempt++) {
-    const started = Math.floor(Date.now() / 1000) - 5;
     const q = await client.estimateTransactionFees();
     const hash = await client.writeContract({ address: CONTRACT, functionName: 'check', args, value: 0n, fees: { distribution: q.distribution, feeValue: q.feeValue } });
     log(`asked: ${EXPLORER}/tx/${hash}`);
-    let name = '';
-    for (let i = 0; i < 120; i++) {
-      await sleep(6000);
-      let tx = null;
-      try { tx = await reader().getTransaction({ hash }); } catch {}
-      name = String(tx?.statusName || '');
-      if (['ACCEPTED', 'FINALIZED', 'UNDETERMINED', 'CANCELED', 'LEADER_TIMEOUT', 'VALIDATORS_TIMEOUT'].includes(name)) break;
-      if (i % 5 === 4) log(`validators are reading GitHub ... ${name || 'waiting'}`);
-    }
-    const rec = await getRuling(req);
-    if (rec && rec.checked_at >= started && rec.submitter.toLowerCase() === address.toLowerCase()) return { ...brief(rec, 'new'), tx: hash };
-    log(`nothing stored (${name || 'no answer'}): GitHub did not answer in full, the target is too broad, or the validators did not agree`);
+    const out = await settle(hash, log);
+    if (out.ruling) return { ...brief(out.ruling, 'new'), tx: hash };
+    log(`nothing stored by ${hash}: ${out.none}`);
+    if (out.final) break;
   }
   return { status: 'NOT_STORED', source: 'none', message: 'Every attempt ended with nothing stored. A target named by more than 60 pull requests is refused as too broad; otherwise ask again later.' };
 }

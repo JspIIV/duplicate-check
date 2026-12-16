@@ -5,6 +5,7 @@ const HELP = `ethpq-check: ask GenLayer whether a planned ETHPQ pull request rep
   ethpq-check <slug> "<what it proves>" --target <node id or file::function> [--repo verified-ethereum]
   ethpq-check ruling <slug> [--repo R]        the stored ruling for a slug, no transaction
   ethpq-check ruling --id <n>
+  ethpq-check ruling --tx <hash>              only the ruling that one check transaction stored itself
   ethpq-check mcp                             run as an MCP server on stdio (tools check_claim, get_ruling)
 
   --json            machine output       --fresh            ask again even if a ruling is stored

@@ -98,6 +98,21 @@ pushes toward DUPLICATE has to win over every validator's own jury.
 A failure is never turned into a verdict. Unauthenticated GitHub search allows 10 requests a minute per address; a
 check costs each validator two.
 
+## Reading your own ruling
+
+A transaction's ruling is the one its own round produced. The CLI, the MCP server and the page read the round output
+from the transaction's receipt, take the ruling id from it, and show `get_check(id)` only when its fields match. A
+transaction whose round stored nothing is reported as no ruling. `latest_for(repo, slug)` is a lookup for gates, never
+a transaction's result.
+
+`scripts/prove_race.mjs` sent two checks for the same repo and slug with different targets, the second while the first
+was still running ([`results/race.json`](results/race.json)). The first is read as ruling #6 on its own target, the
+second as #7. `latest_for` names #7 by then, which an earlier version of the page showed for both. 4/4 checks hold.
+
+```
+ethpq-check ruling --tx <hash>
+```
+
 ## Gating on it
 
 ```python
@@ -128,6 +143,7 @@ python tests/duplicate_check_rules.py           # unit checks against a stub of 
 python tests/duplicate_check_rules.py --live    # the contract's own search code against the real GitHub
 PCHG=<keystore password> node scripts/deploy.mjs
 PCHG=<keystore password> node scripts/prove.mjs
+PCHG=<keystore password> node scripts/prove_race.mjs
 node scripts/verify.mjs                          # no keys: deployed code and every proof transaction
 python docs/build_page.py
 ```

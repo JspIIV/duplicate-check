@@ -1,6 +1,6 @@
 // ethpq-check as an MCP server on stdio: newline separated JSON-RPC 2.0, no SDK. stdout carries protocol only.
 import { createInterface } from 'node:readline';
-import { checkClaim, getRuling, brief, REPOS, KEY_ENV } from './ruling.mjs';
+import { checkClaim, getRuling, rulingOfTx, brief, REPOS, KEY_ENV } from './ruling.mjs';
 
 const repo = { type: 'string', enum: REPOS, description: 'ETHPQ track (MuncleUscles/<repo>). Default verified-ethereum.' };
 const TOOLS = [
@@ -14,11 +14,12 @@ const TOOLS = [
       max_age_days: { type: 'number', description: 'Reuse a stored ruling up to this many days old. Default 14.' } } } },
   { name: 'get_ruling',
     description: 'Read a stored Duplicate Check ruling by slug (the newest) or by id. Free, no transaction.',
-    inputSchema: { type: 'object', properties: { slug: { type: 'string' }, repo, id: { type: 'number' } } } },
+    inputSchema: { type: 'object', properties: { slug: { type: 'string' }, repo, id: { type: 'number' }, tx: { type: 'string', description: 'a check transaction hash: returns only the ruling that transaction stored itself' } } } },
 ];
 
 async function call(name, a = {}) {
   if (name === 'check_claim') return checkClaim({ repo: a.repo, slug: a.slug, target: a.target, summary: a.summary, fresh: !!a.fresh, maxAgeDays: a.max_age_days ?? 14, log: (s) => process.stderr.write(`${s}\n`) });
+  if (name === 'get_ruling' && a.tx) return rulingOfTx(a.tx);
   if (name === 'get_ruling') { const rec = await getRuling({ repo: a.repo, slug: a.slug, id: a.id }); return rec ? brief(rec, 'stored') : { status: 'NONE', message: 'no ruling stored for that slug' }; }
   throw new Error(`unknown tool ${name}`);
 }

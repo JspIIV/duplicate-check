@@ -14,6 +14,7 @@ npx ethpq-check tweak-encoding-injective-xmss-sphincs --repo pq-evm-blueprints
 npx ethpq-check my-slug "What the work proves, 40 to 1200 characters." --target W3C.SomeNode --repo pq-evm-blueprints --json
 npx ethpq-check ruling my-slug --repo pq-evm-blueprints
 npx ethpq-check ruling --id 0
+npx ethpq-check ruling --tx 0x...   # only the ruling that transaction stored itself, or NONE
 ```
 
 | Flag | Meaning |

@@ -4,6 +4,7 @@
 import { Wallet } from 'ethers';
 import fs from 'fs'; import os from 'os'; import path from 'path'; import url from 'url';
 import { client, reader, fees } from './net.mjs';
+import { ownRuling } from '../cli/src/own.mjs';
 
 const ROOT = path.join(path.dirname(url.fileURLToPath(import.meta.url)), '..');
 const dep = JSON.parse(fs.readFileSync(path.join(ROOT, 'deployment.json'), 'utf8'));
@@ -61,7 +62,10 @@ async function ask(c) {
     t = await anybody.getTransaction({ hash });
     if (['FINALIZED', 'ACCEPTED', 'UNDETERMINED', 'CANCELED'].includes(t.statusName)) break;
   }
-  const rec = JSON.parse(await read('latest_for', [c.repo, c.slug]));
+  // The ruling THIS transaction stored (its own round output -> id -> get_check), never latest_for(repo, slug).
+  const receipt = await anybody.request({ method: 'gen_getTransactionReceipt', params: [{ txID: hash }] });
+  const own = await ownRuling(receipt, async (id) => JSON.parse(await read('get_check', [String(id)])));
+  const rec = own.ruling || { exists: false, none: own.none };
   st[c.key] = { hash, status: t?.statusName, result: t?.txExecutionResultName, stored: (await count()) - before, record: rec, final: ['FINALIZED', 'ACCEPTED'].includes(t?.statusName) };
   save();
   return st[c.key];

@@ -1,5 +1,5 @@
 <script type="module">
-import { createClient } from "https://esm.sh/genlayer-js@2.1.0?bundle";
+import { createClient, abi } from "https://esm.sh/genlayer-js@2.1.0?bundle";
 import { testnetBradbury } from "https://esm.sh/genlayer-js@2.1.0/chains?bundle";
 
 const DEP = __DEP__;
@@ -50,6 +50,32 @@ const prLink = (repo, n) => `<a href="https://github.com/MuncleUscles/${repo}/pu
 function say(html, tone = "") { $("status").innerHTML = html; $("status").className = "status " + tone; }
 const view = async (fn, args) => reader.readContract({ address: DEP.address, functionName: fn, args });
 const json = async (fn, args) => JSON.parse(await view(fn, args));
+
+// Which ruling did THIS transaction store? Never "the latest for the slug": another check of the same slug can land
+// while this one is watched. The node does not hand back a write's return value, but the transaction carries its own
+// round output, with the ruling id the contract assigned inside it. Read that id, read get_check(id), and accept it
+// only if it is the same record; anything else means this transaction stored no ruling. Same logic as cli/src/own.mjs.
+const hexBytes = (h) => { const s = String(h || "").replace(/^0x/, ""); const o = new Uint8Array(s.length / 2); for (let i = 0; i < o.length; i++) o[i] = parseInt(s.slice(2 * i, 2 * i + 2), 16); return o; };
+const plain = (v) => v instanceof Map ? Object.fromEntries([...v].map(([k, x]) => [k, plain(x)])) : Array.isArray(v) ? v.map(plain) : typeof v === "bigint" ? Number(v)
+  : (v && typeof v === "object" && !(v instanceof Uint8Array)) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x)])) : v;
+async function ownRuling(hash) {
+  const rc = await reader.request({ method: "gen_getTransactionReceipt", params: [{ txID: hash }] });
+  if (!rc) return { none: "the transaction was not found" };
+  if (rc.txExecutionResultName && rc.txExecutionResultName !== "FinishedWithReturn") return { none: `the transaction ended ${rc.txExecutionResultName}` };
+  let rec;
+  try {
+    const first = plain(abi.calldata.decode(hexBytes(rc.eqBlocksOutputs))).nd_outs?.[0];
+    if (!(first instanceof Uint8Array) || first[0] !== 0) return { none: "the round returned no record" };
+    rec = plain(abi.calldata.decode(first.subarray(1)));
+  } catch { return { none: "the round output could not be read" }; }
+  if (rec?.status) return { none: `the round refused (${rec.status})` };
+  if (rec?.id == null || !rec.digest) return { none: "the round output carries no ruling id" };
+  if (rc.sender && String(rec.submitter).toLowerCase() !== String(rc.sender).toLowerCase()) return { none: "the round output names another submitter" };
+  const stored = await json("get_check", [String(rec.id)]);
+  if (!stored || stored.exists === false) return { none: "the contract stored no ruling for this transaction" };
+  for (const k of ["id", "digest", "submitter", "checked_at", "repo", "slug", "target"]) if (String(stored[k]).toLowerCase() !== String(rec[k]).toLowerCase()) return { none: `ruling #${rec.id} belongs to another transaction` };
+  return { ruling: stored };
+}
 
 $("addr").href = `${EXPLORER}/address/${DEP.address}`; $("addr").textContent = DEP.address;
 $("repo").innerHTML = REPOS.map((r) => `<option value="${r}">MuncleUscles/${r}</option>`).join("");
@@ -108,7 +134,6 @@ $("ask").onclick = async () => {
   $("ask").disabled = true;
   try {
     await ensureWallet();
-    const before = (await json("about", [])).checks;
     const gl = createClient({ chain: testnetBradbury, endpoint: RPC, account, provider: eip1193 });
     const q = await gl.estimateTransactionFees();
     say("Approve the request in your wallet ...", "busy");
@@ -119,9 +144,9 @@ $("ask").onclick = async () => {
       let tx = null; try { tx = await reader.getTransaction({ hash }); } catch {}
       const name = String(tx?.statusName || "");
       if (["ACCEPTED", "FINALIZED"].includes(name)) {
-        const after = (await json("about", [])).checks;
-        if (after > before) { render(await json("latest_for", [args[0], args[1]])); say(`Stored. The validators agreed. ${link}`, "good"); }
-        else say(`The round finished without storing a ruling: GitHub did not answer in full, or the target is too broad. Nothing was stored; you can ask again. ${link}`, "bad");
+        const out = await ownRuling(hash);
+        if (out.ruling) { render(out.ruling); say(`Stored as ruling #${esc(out.ruling.id)} by this transaction. The validators agreed. ${link}`, "good"); }
+        else say(`No ruling: this transaction stored none (${esc(out.none)}). GitHub may not have answered in full, or the target is too broad; you can ask again. ${link}`, "bad");
         recent(); return;
       }
       if (["UNDETERMINED", "CANCELED", "LEADER_TIMEOUT", "VALIDATORS_TIMEOUT"].includes(name)) { say(`The validators did not agree (${name}); nothing stored. Ask again. ${link}`, "bad"); return; }

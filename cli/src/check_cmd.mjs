@@ -1,6 +1,6 @@
 // ethpq-check check <slug> "<summary>" [--target T] [--repo R] [--json] [--fresh] [--max-age-days N]
 // ethpq-check ruling <slug> [--repo R] | --id N [--json]
-import { checkClaim, getRuling, brief, KEY_ENV } from './ruling.mjs';
+import { checkClaim, getRuling, rulingOfTx, brief, KEY_ENV } from './ruling.mjs';
 
 // Exit codes an agent can branch on without parsing: 0 NOVEL, 10 OVERLAPS, 11 DUPLICATE, 3 needs a signer,
 // 4 nothing stored, 5 no ruling found, 2 bad input.
@@ -32,6 +32,7 @@ export async function check(pos, flags) {
 }
 
 export async function ruling(pos, flags) {
+  if (flags.tx) { const out = await rulingOfTx(flags.tx); show(out, flags.json); return EXIT[out.status] ?? 4; }
   const rec = await getRuling({ repo: flags.repo, slug: pos[0], id: flags.id });
   const out = rec ? brief(rec, 'stored') : { status: 'NONE', message: 'no ruling stored for that slug' };
   show(out, flags.json);

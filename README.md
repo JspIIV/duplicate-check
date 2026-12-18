@@ -109,6 +109,12 @@ a transaction's result.
 was still running ([`results/race.json`](results/race.json)). The first is read as ruling #6 on its own target, the
 second as #7. `latest_for` names #7 by then, which an earlier version of the page showed for both. 4/4 checks hold.
 
+`tests/overlap.test.mjs` replays that race offline: it runs the reader every client uses (`cli/src/own.mjs`) on the
+two real receipts, saved in `tests/fixtures/race_receipts.json` with rulings #6 and #7 and what `latest_for` returned.
+Each transaction gets its own ruling in either reading order and when both are read at once; each asks only for the id
+in its own round output; if that id held the other check's record, or any bound field differed, the transaction shows
+no ruling rather than the wrong one; and `settle` never reads `latest_for`. 9/9.
+
 ```
 ethpq-check ruling --tx <hash>
 ```
@@ -141,6 +147,8 @@ Reads: `get_check(id)`, `verdict(id)`, `is_novel(id)`, `is_novel_for(id, repo, t
 npm install
 python tests/duplicate_check_rules.py           # unit checks against a stub of the GenLayer runtime
 python tests/duplicate_check_rules.py --live    # the contract's own search code against the real GitHub
+node --test tests/overlap.test.mjs              # overlapping checks of one slug, on the real race receipts
+node tests/own_ruling.test.mjs                  # an id later taken by another check
 PCHG=<keystore password> node scripts/deploy.mjs
 PCHG=<keystore password> node scripts/prove.mjs
 PCHG=<keystore password> node scripts/prove_race.mjs

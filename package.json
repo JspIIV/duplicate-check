@@ -6,8 +6,9 @@
   "description": "Duplicate Check: before you open an ETHPQ pull request, a GenLayer round reads the repository's own open, merged and closed pull requests and rules DUPLICATE, OVERLAPS or NOVEL, naming the pull requests it matched",
   "license": "MIT",
   "scripts": {
-    "test": "python tests/duplicate_check_rules.py && node tests/own_ruling.test.mjs",
-    "test:live": "python tests/duplicate_check_rules.py --live"
+    "test": "python tests/duplicate_check_rules.py && node tests/own_ruling.test.mjs && node --test tests/overlap.test.mjs",
+    "test:live": "python tests/duplicate_check_rules.py --live",
+    "test:overlap": "node --test tests/overlap.test.mjs"
   },
   "dependencies": {
     "ethers": "^6.17.0",

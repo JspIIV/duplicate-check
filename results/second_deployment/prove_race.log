@@ -1,0 +1,13 @@
+== try 1
+contract 0xfe8C879Aa62dB7589FBFF8B5E84e43CC5F613906 | keccak-proving / keccak-race-two-targets | asked by 0x0b57877ec84d96b672cd47d8ea4424283fdb9f6c
+sent KeccakChip.lane_xor_carry_free: 0x569d44dca10a8c1f30e6dead8a963ad1733da71732a6adcf46ae5593f3833b83
+sent KeccakChip.rho_rotation_offsets: 0xe2371787de42e71888bdf43715d7088e5776abdc5309b0057a4e71235f8286a6
+first ACCEPTED, second ACCEPTED
+first  {"id":"5","status":"NOVEL","target":"KeccakChip.lane_xor_carry_free"}
+second {"id":"6","status":"NOVEL","target":"KeccakChip.rho_rotation_offsets"}
+  PASS  the first transaction is read as its own ruling, on its own target, or as no ruling | KeccakChip.lane_xor_carry_free
+  PASS  the second transaction is read as its own ruling, on its own target, or as no ruling | KeccakChip.rho_rotation_offsets
+  PASS  the two transactions never show the same ruling | 5 / 6
+  PASS  latest_for(repo, slug) now names the second target: the old read would have shown it for the first transaction (the steward's bug, reproduced) | latest_for -> #6 KeccakChip.rho_rotation_offsets
+
+4/4 checks passed

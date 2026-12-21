@@ -15,7 +15,9 @@ const a = await ownRuling(A, store(F.stored));
 ok('a transaction that stored ruling #1 is shown ruling #1', a.ruling?.id === '1');
 
 const b = await ownRuling(B, store(F.stored));
-ok('a transaction whose id was later taken by another check shows NO ruling, not the other one', !b.ruling && /another transaction/.test(b.none));
+ok('a round with no majority shows NO ruling', !b.ruling && /did not agree/.test(b.none));
+const b1 = await ownRuling({ ...B, result: 1 }, store(F.stored));
+ok('a transaction whose id was later taken by another check shows NO ruling, not the other one', !b1.ruling && /another transaction/.test(b1.none));
 
 const raced = { ...F.stored, 1: { ...F.stored['1'], digest: 'f'.repeat(64), submitter: '0x' + '1'.repeat(40) } };
 const c = await ownRuling(A, store(raced));

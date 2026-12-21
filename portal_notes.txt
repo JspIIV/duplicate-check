@@ -1,7 +1,9 @@
 Duplicate Check: ask GenLayer whether a planned ETHPQ pull request repeats one already submitted, before doing the work.
 
-ETHPQ gives nothing to a pull request that repeats an open, merged or closed one, and contributors learn that after the work is done. Here they name the track, a slug, the target and what they prove. The contract searches the repository's own pull requests on GitHub, so the asker supplies no list. Each GenLayer validator reads them and judges on its own, and the round stores DUPLICATE, OVERLAPS or NOVEL with the pull requests it relied on. A GitHub error or rate limit stores nothing: a failure never becomes a verdict.
+ETHPQ gives nothing to a pull request that repeats an open, merged or closed one, and contributors learn that after the work is done. Here they name the track, a slug, the target and what they prove. The contract searches the repository's own pull requests on GitHub. Each GenLayer validator judges on its own, and the round stores DUPLICATE, OVERLAPS or NOVEL with the pull requests it relied on. NOVEL is ruled only when everything found was read whole.
 
-No wallet is needed: the page pays the testnet fee. Agents ask through a command line tool or an MCP server. Other contracts gate on is_novel_for(id, repo, target), so a bounty can refuse work that is not new.
+Each transaction shows the ruling its own round stored, read from its receipt by id, or says it stored none.
 
-Covers five ETHPQ repositories. It is a pre-check for contributors, not ETHPQ's own decision.
+No wallet is needed: the page pays the testnet fee. Agents ask through a CLI or an MCP server, and contracts gate on is_novel_for(id, repo, target).
+
+A pre-check for contributors, not ETHPQ's own decision.

@@ -10,11 +10,11 @@ older than 14 days) does it ask for a new one.
 ## CLI
 
 ```
-npx ethpq-check tweak-encoding-injective-xmss-sphincs --repo pq-evm-blueprints
-npx ethpq-check my-slug "What the work proves, 40 to 1200 characters." --target W3C.SomeNode --repo pq-evm-blueprints --json
-npx ethpq-check ruling my-slug --repo pq-evm-blueprints
-npx ethpq-check ruling --id 0
-npx ethpq-check ruling --tx 0x...   # only the ruling that transaction stored itself, or NONE
+npx -y github:JspIIV/duplicate-check tweak-encoding-injective-xmss-sphincs --repo pq-evm-blueprints
+npx -y github:JspIIV/duplicate-check my-slug "What the work proves, 40 to 1200 characters." --target W3C.SomeNode --repo pq-evm-blueprints --json
+npx -y github:JspIIV/duplicate-check ruling my-slug --repo pq-evm-blueprints
+npx -y github:JspIIV/duplicate-check ruling --id 0
+npx -y github:JspIIV/duplicate-check ruling --tx 0x...   # only the ruling that transaction stored itself, or NONE
 ```
 
 | Flag | Meaning |
@@ -34,19 +34,19 @@ Tools: `check_claim {slug, summary, target, repo, fresh, max_age_days}` and `get
 
 Claude Code:
 ```
-claude mcp add ethpq-check -- npx -y ethpq-check mcp
+claude mcp add ethpq-check -- npx -y github:JspIIV/duplicate-check mcp
 ```
 
 Codex (`~/.codex/config.toml`):
 ```toml
 [mcp_servers.ethpq-check]
 command = "npx"
-args = ["-y", "ethpq-check", "mcp"]
+args = ["-y", "github:JspIIV/duplicate-check", "mcp"]
 ```
 
 Cursor (`.cursor/mcp.json`) and other JSON configs:
 ```json
-{ "mcpServers": { "ethpq-check": { "command": "npx", "args": ["-y", "ethpq-check", "mcp"] } } }
+{ "mcpServers": { "ethpq-check": { "command": "npx", "args": ["-y", "github:JspIIV/duplicate-check", "mcp"] } } }
 ```
 
 To let the server pay for new checks, add `"env": { "ETHPQ_CHECK_KEY": "<private key>" }` to that entry (or `-e

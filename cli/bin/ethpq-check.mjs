@@ -40,9 +40,9 @@ if (flags.help || pos[0] === 'help' || pos.length === 0) { console.log(HELP); pr
 const name = COMMANDS[pos[0]] ? pos.shift() : 'check';
 try {
   const code = await COMMANDS[name](pos, flags);
-  if (name !== 'mcp') process.exit(code ?? 0);
+  if (name !== 'mcp') process.exitCode = code ?? 0;
 } catch (e) {
   if (flags.json) console.log(JSON.stringify({ status: 'ERROR', message: e.message }));
   else console.error(`ethpq-check: ${e.message}`);
-  process.exit(2);
+  process.exitCode = 2;
 }

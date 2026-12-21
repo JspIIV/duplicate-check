@@ -61,6 +61,9 @@ const plain = (v) => v instanceof Map ? Object.fromEntries([...v].map(([k, x]) =
 async function ownRuling(hash) {
   const rc = await reader.request({ method: "gen_getTransactionReceipt", params: [{ txID: hash }] });
   if (!rc) return { none: "the transaction was not found" };
+  // A round that timed out or found no majority keeps its leader's output in the receipt, and may later read as
+  // FINALIZED, but the contract stored nothing. Only result 1 (the majority agreed) is a ruling.
+  if (Number(rc.result) !== 1) return { none: `the validators did not agree in this transaction (${{ 2: "they disagreed", 3: "they ran out of time", 5: "no majority" }[rc.result] || "no completed vote"})` };
   if (rc.txExecutionResultName && rc.txExecutionResultName !== "FinishedWithReturn") return { none: `the transaction ended ${rc.txExecutionResultName}` };
   let rec;
   try {
@@ -68,6 +71,7 @@ async function ownRuling(hash) {
     if (!(first instanceof Uint8Array) || first[0] !== 0) return { none: "the round returned no record" };
     rec = plain(abi.calldata.decode(first.subarray(1)));
   } catch { return { none: "the round output could not be read" }; }
+  if (rec?.status === 'ORDERS') return { none: 'the summary tells its judges how to rule; say only what the submission proves' };
   if (rec?.status) return { none: `the round refused (${rec.status})` };
   if (rec?.id == null || !rec.digest) return { none: "the round output carries no ruling id" };
   if (rc.sender && String(rec.submitter).toLowerCase() !== String(rc.sender).toLowerCase()) return { none: "the round output names another submitter" };
@@ -146,7 +150,7 @@ $("ask").onclick = async () => {
       if (["ACCEPTED", "FINALIZED"].includes(name)) {
         const out = await ownRuling(hash);
         if (out.ruling) { render(out.ruling); say(`Stored as ruling #${esc(out.ruling.id)} by this transaction. The validators agreed. ${link}`, "good"); }
-        else say(`No ruling: this transaction stored none (${esc(out.none)}). GitHub may not have answered in full, or the target is too broad; you can ask again. ${link}`, "bad");
+        else say(`No ruling: this transaction stored none (${esc(out.none)}). GitHub may not have answered in full, the target or slug may be too broad to read whole; you can ask again. ${link}`, "bad");
         recent(); return;
       }
       if (["UNDETERMINED", "CANCELED", "LEADER_TIMEOUT", "VALIDATORS_TIMEOUT"].includes(name)) { say(`The validators did not agree (${name}); nothing stored. Ask again. ${link}`, "bad"); return; }

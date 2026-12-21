@@ -10,7 +10,7 @@ const ROOT = path.join(path.dirname(url.fileURLToPath(import.meta.url)), '..');
 const AT = JSON.parse(fs.readFileSync(path.join(ROOT, 'deployment.json'), 'utf8')).address;
 process.env.ETHPQ_CHECK_CONTRACT = AT;
 const { rulingOfTx } = await import('../cli/src/ruling.mjs');
-const w = await Wallet.fromEncryptedJson(fs.readFileSync(path.join(os.homedir(), '.genlayer', 'keystores', 'pchg.json'), 'utf8'), process.env.PCHG);
+const w = await Wallet.fromEncryptedJson(fs.readFileSync(path.join(os.homedir(), '.genlayer', 'keystores', (process.env.SIGNER || 'pchg') + '.json'), 'utf8'), process.env.SIGNER_PASSWORD || process.env.PCHG);
 const gl = client(w.privateKey), anybody = reader();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const read = async (fn, args) => JSON.parse(await anybody.readContract({ address: AT, functionName: fn, args }));
@@ -27,7 +27,7 @@ async function send(x) {
   return hash;
 }
 async function settle(hash) {
-  for (let i = 0; i < 120; i++) { await sleep(10000); const t = await anybody.getTransaction({ hash }); if (['ACCEPTED', 'FINALIZED', 'UNDETERMINED', 'CANCELED'].includes(t.statusName)) return t.statusName; }
+  for (let i = 0; i < 120; i++) { await sleep(10000); const t = await anybody.getTransaction({ hash }); if (['ACCEPTED', 'FINALIZED', 'UNDETERMINED', 'CANCELED', 'LEADER_TIMEOUT', 'VALIDATORS_TIMEOUT'].includes(t.statusName)) return t.statusName; }
   return 'TIMEOUT';
 }
 say(`contract ${AT} | ${REPO} / ${SLUG} | asked by ${w.address.toLowerCase()}`);

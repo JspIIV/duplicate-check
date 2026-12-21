@@ -6,8 +6,8 @@ import { client, fees, EXPLORER } from './net.mjs';
 
 const ROOT = path.join(path.dirname(url.fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'deployment.json');
-if (!process.env.PCHG) { console.error('set PCHG to the keystore password'); process.exit(1); }
-const w = await Wallet.fromEncryptedJson(fs.readFileSync(path.join(os.homedir(), '.genlayer', 'keystores', 'pchg.json'), 'utf8'), process.env.PCHG);
+if (!process.env.SIGNER_PASSWORD && !process.env.PCHG) { console.error('set SIGNER_PASSWORD (and SIGNER, the keystore name; default pchg)'); process.exit(1); }
+const w = await Wallet.fromEncryptedJson(fs.readFileSync(path.join(os.homedir(), '.genlayer', 'keystores', (process.env.SIGNER || 'pchg') + '.json'), 'utf8'), process.env.SIGNER_PASSWORD || process.env.PCHG);
 const c = client(w.privateKey);
 const code = fs.readFileSync(path.join(ROOT, 'contracts', 'duplicate_check.py'), 'utf8');
 const hash = await c.deployContract({ code, args: [], fees: await fees(c) });

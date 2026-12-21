@@ -81,3 +81,12 @@ test('no client reads latest_for to show a transaction result', () => {
   const page = fs.readFileSync(new URL('../docs/page_script.html', import.meta.url), 'utf8');
   assert.match(page, /eqBlocksOutputs/);
 });
+
+test('a round without a majority is no ruling, even when its receipt carries a finished output', async () => {
+  assert.equal(first.result, 1);
+  for (const result of [0, 2, 3, 5, undefined]) {
+    const out = await ownRuling({ ...first, result }, contract);
+    assert.equal(out.ruling, undefined);
+    assert.match(out.none, /did not agree/);
+  }
+});

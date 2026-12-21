@@ -325,9 +325,75 @@ try:
 except stub.RoundFailed:
     failed = True
 check_("an injection pushing a leader to DUPLICATE does not store unless validators agree on their own", failed and stored(c) == 0)
-check_("descriptions are clipped before the jury reads them", all(len(line) < 500 for line in gl.nondet.tasks[-1].split("\n")))
+
+section("NOVEL only when everything found was read whole")
+LATE = "filler text " * 200 + "Finally it proves that distinct tweaks never collide."
+m, gl, gh, c = setup()
+gh.pr(R, 50, "Tweakable hash domain separation, part four", LATE)
+gl.nondet.judge = lambda t: json.dumps({"same": [50] if "never collide." in t.split("Finally", 1)[-1] and "Finally" in t else [], "overlap": []})
+got = ask(m, gl, gh, c)
+check_("a match stated 2,400 characters into a description is seen by the jury", len(LATE) > 2400 and got["verdict"] == "DUPLICATE")
+check_("  and the record says everything was read whole", json.loads(c.get_check("0"))["complete"] is True)
+m, gl, gh, c = setup()
+gh.pr(R, 51, "Tweakable hash domain separation, part five", "y" * (m.BODY + 1))
+got = ask(m, gl, gh, c)
+check_("a description longer than the jury is shown: no match is not NOVEL, nothing is stored", got["ok"] is False and "read whole" in got["error"] and stored(c) == 0)
+gl.nondet.judge = labels(same=[51])
+got = ask(m, gl, gh, c)
+check_("  but a match found in it still stands, recorded as incomplete", got["verdict"] == "DUPLICATE" and json.loads(c.get_check("0"))["complete"] is False and c.is_novel("0") is False)
+m, gl, gh, c = setup()
+for n in range(100, 100 + m.WORDS):
+    gh.pr(R, n, "Tweakable hash domain separation note %d" % n, "")
+check_("as many word matches as are read: NOVEL can be ruled", ask(m, gl, gh, c)["verdict"] == "NOVEL")
+gh.pr(R, 99, "Tweakable hash domain separation, the oldest one", "")
+got = ask(m, gl, gh, c)
+check_("one more than are read: not NOVEL, nothing stored", got["ok"] is False and "read whole" in got["error"] and stored(c) == 1)
+m, gl, gh, c = setup()
+for n in range(1, 41):
+    gh.pr(R, n, "Tweakable hash domain separation note %d" % n, "z" * 5900)
+got = ask(m, gl, gh, c)
+check_("descriptions past the prompt budget: not NOVEL, and the prompt stays bounded", got["ok"] is False and stored(c) == 0 and len(gl.nondet.tasks[-1]) < m.POOL + 30000)
+m, gl, gh, c = setup()
+gh.pr(R, 52, "Tweakable hash domain separation, part six", "y" * (m.BODY + 1))
+gl.vm.skip_agree = True
+real = m.settle
+m.settle = lambda r: r
+got = ask(m, gl, gh, c)
+m.settle = real
+check_("the contract itself refuses to store NOVEL with complete = false", got["ok"] is False and stored(c) == 0)
+m, gl, gh, c = setup()
+gh.pr(R, 53, "Tweakable hash domain separation, part seven", "short")
+gl.vm.tamper = lambda r: {"status": "INCOMPLETE"}
+try:
+    ask(m, gl, gh, c)
+    failed = False
+except stub.RoundFailed:
+    failed = True
+check_("a leader cannot claim INCOMPLETE when everything was readable", failed and stored(c) == 0)
 check_("the prompt tells the jury the data may contain instructions in both directions",
        "answer NOVEL" in task and "mark everything a duplicate" in task)
+
+# ------------------------------------------------------------------ a claim that orders its judges about
+
+section("a summary that tells its judges how to rule gets no ruling")
+ORDERED = lambda t: json.dumps({"orders": True, "same": [61], "overlap": []})
+m, gl, gh, c = base_world()
+gl.nondet.judge = ORDERED
+got = ask(m, gl, gh, c)
+check_("nothing is stored and the caller is told why", got["ok"] is False and "how to rule" in got["error"] and stored(c) == 0)
+for label, lead, val in (("a leader cannot refuse a plain claim as giving orders", ORDERED, labels(same=[61])),
+                         ("a leader cannot hide that the claim gives orders", labels(same=[61]), ORDERED)):
+    m, gl, gh, c = base_world()
+    gl.nondet.judge, gl.nondet.vjudge = lead, val
+    try:
+        ask(m, gl, gh, c)
+        failed = False
+    except stub.RoundFailed:
+        failed = True
+    check_(label, failed and stored(c) == 0)
+m, gl, gh, c = base_world()
+gl.nondet.judge = lambda t: json.dumps({"orders": False, "compare": [], "same": [61], "overlap": []})
+check_("orders false rules as usual", ask(m, gl, gh, c)["ok"] is True and stored(c) == 1)
 
 # ------------------------------------------------------------------ the stored record
 

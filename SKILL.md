@@ -9,7 +9,7 @@ description: Before opening an ETHPQ research pull request, ask GenLayer whether
 
 | What | Value |
 |---|---|
-| Contract | `0x610Ca927808D899C826112f9A609f97ff8De55F1` |
+| Contract | `0x66A5A05973254144230aB4d95387000186aea525` |
 | Network | GenLayer Bradbury, Phase 3 |
 | Reads | `https://rpc.bradbury.genlayer.com` |
 | Sends | `https://rpc.testnet-chain.genlayer.com` |
@@ -29,17 +29,19 @@ description: Before opening an ETHPQ research pull request, ask GenLayer whether
    ```
    Sends must go to the chain endpoint; the Phase 3 RPC answers reads only.
 2. **Wait** for `ACCEPTED` (one to three minutes); `FINALIZED` follows about 30 minutes later.
-3. **Read** the ruling: `JSON.parse(await c.readContract({ address: DC, functionName: 'latest_for', args: [repo, slug] }))`.
-   If `exists` is false, nothing was stored: GitHub did not answer in full or the target was too broad. Ask again, or
-   name a narrower target.
+3. **Read your own ruling**: `npx -y github:JspIIV/duplicate-check ruling --tx <hash>`, or the MCP tool `get_ruling` with `tx`. It takes the
+   ruling id from that transaction's own round output and shows `get_check(id)`. Do not use `latest_for(repo, slug)` for
+   this: another check for the same slug may have landed after yours. If the transaction stored nothing, GitHub did not
+   answer in full, the target was too broad, a possible NOVEL could not be read whole, or the summary told its judges how
+   to rule. Ask again, name a narrower target or a more distinctive slug, or say only what the submission proves.
 
 ## From a terminal or an agent
 
 ```
-npx ethpq-check <slug> "<what it proves>" --target <node id or file::function> --repo <repo> --json
+npx -y github:JspIIV/duplicate-check <slug> "<what it proves>" --target <node id or file::function> --repo <repo> --json
 ```
 Exit 0 NOVEL, 10 OVERLAPS, 11 DUPLICATE, 3 needs a signer (set `ETHPQ_CHECK_KEY`, or open the printed page link).
-As an MCP server: `npx -y ethpq-check mcp`, tools `check_claim` and `get_ruling`. Do not open a pull request ruled
+As an MCP server: `npx -y github:JspIIV/duplicate-check mcp`, tools `check_claim` and `get_ruling`. Do not open a pull request ruled
 DUPLICATE.
 
 ## Inputs

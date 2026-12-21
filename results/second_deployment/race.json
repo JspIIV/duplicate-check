@@ -1,0 +1,102 @@
+{
+  "contract": "0xfe8C879Aa62dB7589FBFF8B5E84e43CC5F613906",
+  "repo": "keccak-proving",
+  "slug": "keccak-race-two-targets",
+  "first": {
+    "tx": "0x569d44dca10a8c1f30e6dead8a963ad1733da71732a6adcf46ae5593f3833b83",
+    "status": "ACCEPTED",
+    "ruling": {
+      "status": "NOVEL",
+      "source": "stored",
+      "id": "5",
+      "repo": "keccak-proving",
+      "slug": "keccak-race-two-targets",
+      "target": "KeccakChip.lane_xor_carry_free",
+      "matched": [],
+      "compared": 0,
+      "cutoff": "2026-12-21T15:20:42Z",
+      "checked_at": 1797866562,
+      "submitter": "0x0b57877ec84d96b672cd47d8ea4424283fdb9f6c",
+      "ruling_url": "https://scan.bradbury.genlayer.com/address/0xfe8C879Aa62dB7589FBFF8B5E84e43CC5F613906",
+      "tx": "0x569d44dca10a8c1f30e6dead8a963ad1733da71732a6adcf46ae5593f3833b83"
+    }
+  },
+  "second": {
+    "tx": "0xe2371787de42e71888bdf43715d7088e5776abdc5309b0057a4e71235f8286a6",
+    "status": "ACCEPTED",
+    "ruling": {
+      "status": "NOVEL",
+      "source": "stored",
+      "id": "6",
+      "repo": "keccak-proving",
+      "slug": "keccak-race-two-targets",
+      "target": "KeccakChip.rho_rotation_offsets",
+      "matched": [],
+      "compared": 0,
+      "cutoff": "2026-12-21T15:21:00Z",
+      "checked_at": 1797866580,
+      "submitter": "0x0b57877ec84d96b672cd47d8ea4424283fdb9f6c",
+      "ruling_url": "https://scan.bradbury.genlayer.com/address/0xfe8C879Aa62dB7589FBFF8B5E84e43CC5F613906",
+      "tx": "0xe2371787de42e71888bdf43715d7088e5776abdc5309b0057a4e71235f8286a6"
+    }
+  },
+  "latest_for": {
+    "candidates": [],
+    "checked_at": 1797866580,
+    "complete": true,
+    "cutoff": "2026-12-21T15:21:00Z",
+    "digest": "b75e3d18240ef09d655c688310d67e92739e5c5e3cc4e91d9a69ac27434754b2",
+    "found": {
+      "target": 0,
+      "words": 0
+    },
+    "id": "6",
+    "matched": [],
+    "named": [],
+    "queries": [
+      "repo:MuncleUscles/keccak-proving is:pr \"KeccakChip.rho_rotation_offsets\" created:<=2026-12-21T15:21:00Z",
+      "repo:MuncleUscles/keccak-proving is:pr keccak race two targets created:<=2026-12-21T15:21:00Z"
+    ],
+    "repo": "keccak-proving",
+    "slug": "keccak-race-two-targets",
+    "source": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "submitter": "0x0b57877ec84d96b672cd47d8ea4424283fdb9f6c",
+    "summary": "Proves that the rho step of the KeccakChip rotates each of the 25 lanes by exactly the offset in the Keccak specification table.",
+    "target": "KeccakChip.rho_rotation_offsets",
+    "verdict": "NOVEL"
+  },
+  "checks": [
+    {
+      "label": "the first transaction is read as its own ruling, on its own target, or as no ruling",
+      "ok": true,
+      "detail": "KeccakChip.lane_xor_carry_free"
+    },
+    {
+      "label": "the second transaction is read as its own ruling, on its own target, or as no ruling",
+      "ok": true,
+      "detail": "KeccakChip.rho_rotation_offsets"
+    },
+    {
+      "label": "the two transactions never show the same ruling",
+      "ok": true,
+      "detail": "5 / 6"
+    },
+    {
+      "label": "latest_for(repo, slug) now names the second target: the old read would have shown it for the first transaction (the steward's bug, reproduced)",
+      "ok": true,
+      "detail": "latest_for -> #6 KeccakChip.rho_rotation_offsets"
+    }
+  ],
+  "transcript": [
+    "contract 0xfe8C879Aa62dB7589FBFF8B5E84e43CC5F613906 | keccak-proving / keccak-race-two-targets | asked by 0x0b57877ec84d96b672cd47d8ea4424283fdb9f6c",
+    "sent KeccakChip.lane_xor_carry_free: 0x569d44dca10a8c1f30e6dead8a963ad1733da71732a6adcf46ae5593f3833b83",
+    "sent KeccakChip.rho_rotation_offsets: 0xe2371787de42e71888bdf43715d7088e5776abdc5309b0057a4e71235f8286a6",
+    "first ACCEPTED, second ACCEPTED",
+    "first  {\"id\":\"5\",\"status\":\"NOVEL\",\"target\":\"KeccakChip.lane_xor_carry_free\"}",
+    "second {\"id\":\"6\",\"status\":\"NOVEL\",\"target\":\"KeccakChip.rho_rotation_offsets\"}",
+    "  PASS  the first transaction is read as its own ruling, on its own target, or as no ruling | KeccakChip.lane_xor_carry_free",
+    "  PASS  the second transaction is read as its own ruling, on its own target, or as no ruling | KeccakChip.rho_rotation_offsets",
+    "  PASS  the two transactions never show the same ruling | 5 / 6",
+    "  PASS  latest_for(repo, slug) now names the second target: the old read would have shown it for the first transaction (the steward's bug, reproduced) | latest_for -> #6 KeccakChip.rho_rotation_offsets"
+  ]
+}

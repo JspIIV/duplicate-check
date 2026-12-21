@@ -1,0 +1,10 @@
+{
+  "checked_at": "2026-12-13T15:22:39.004Z",
+  "contract": "0x610Ca927808D899C826112f9A609f97ff8De55F1",
+  "source_sha256": "97c4f0180f48a925f92642acfe5418f24761067940b39aade28457873ff66381",
+  "source_matches_chain": true,
+  "finalized": 3,
+  "accepted": 5,
+  "other": 5,
+  "total": 13
+}

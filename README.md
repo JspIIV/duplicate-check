@@ -17,8 +17,8 @@ stored on chain with the pull requests it relied on:
 Other contracts and tools gate on it: `is_novel(id)`, or `is_novel_for(id, repo, target)`, which is true only for a
 NOVEL ruling about that exact repository and target.
 
-- Contract: `0x610Ca927808D899C826112f9A609f97ff8De55F1` on GenLayer Bradbury (Phase 3),
-  [explorer](https://scan.bradbury.genlayer.com/address/0x610Ca927808D899C826112f9A609f97ff8De55F1)
+- Contract: `0x66A5A05973254144230aB4d95387000186aea525` on GenLayer Bradbury (Phase 3),
+  [explorer](https://scan.bradbury.genlayer.com/address/0x66A5A05973254144230aB4d95387000186aea525)
 - Page: `docs/index.html` (reads with no wallet; asking needs a wallet on GenLayer Bradbury)
 - Proof: `results/proof.json`, run with `node scripts/prove.mjs`; anyone can check it with `node scripts/verify.mjs`
 
@@ -28,8 +28,8 @@ NOVEL ruling about that exact repository and target.
 one only when none fits:
 
 ```
-npx ethpq-check my-slug "What the work proves." --target W3C.SomeNode --repo pq-evm-blueprints --json
-claude mcp add ethpq-check -- npx -y ethpq-check mcp
+npx -y github:JspIIV/duplicate-check my-slug "What the work proves." --target W3C.SomeNode --repo pq-evm-blueprints --json
+claude mcp add ethpq-check -- npx -y github:JspIIV/duplicate-check mcp
 ```
 
 [`cli/AGENTS.md`](cli/AGENTS.md) is the block to paste into a repository's `AGENTS.md` or `CLAUDE.md`: run it before
@@ -48,16 +48,19 @@ contract reads everything it compares from GitHub.
 3. **Two searches**, each with GitHub's issue search and `created:<=cut-off`, sorted by creation:
    - the target as an exact phrase (`"W3C.TweakableHashDomainSep"`), oldest first, up to 60. A target named by more
      than 60 pull requests is refused as too broad: name a node id or a function instead.
-   - every distinctive word of the slug together (up to four, filler words dropped), newest 30.
+   - every distinctive word of the slug together (up to four, filler words dropped), newest 60.
 4. **The floor.** A candidate whose title contains the target is cited as at least an overlap, whatever the jury says.
-5. **The jury.** Each validator's model reads the claim and every candidate (title, state, author, date, first 400
-   characters of the description) and labels each candidate `same`, `overlap` or neither. Numbers outside the
+5. **The jury.** Each validator's model reads the claim and every candidate (title, state, author, date, the
+   whole description up to 6,000 characters) and labels each candidate `same`, `overlap` or neither. Numbers outside the
    candidates are dropped.
 6. **The verdict** follows from the labels: any `same` gives DUPLICATE, else any cited pull request gives OVERLAPS,
    else NOVEL.
+7. **NOVEL needs all of it.** `complete` is false when the slug's words match more pull requests than the 60 read, or a
+   description was longer than the jury is shown. A match found that way still stands. "None does" cannot be said, so
+   nothing is stored and the caller is asked for a more distinctive slug.
 
 The stored record keeps the queries, the counts, the candidate numbers, a SHA-256 digest of every candidate (number,
-state, title, author, date), the floor, the cited pull requests with their state and title, the verdict, who asked,
+state, title, author, date, description), whether all of it was read whole, the floor, the cited pull requests with their state and title, the verdict, who asked,
 when, and a digest of the whole record.
 
 ## Why the leader cannot lie
@@ -72,7 +75,7 @@ Each validator reads GitHub and judges on its own, then compares the leader's wh
 - the record digest must recompute from exactly those fields.
 
 After the round the contract re-checks the shape, the verdict and the digest itself before storing. The unit tests
-forge each of the 15 stored fields, once with the digest left honest and once recomputed, and every forgery is
+forge each stored field, once with the digest left honest and once recomputed, and every forgery is
 rejected.
 
 A leader can leave out a pull request only its own jury flagged, when the verdict stays the same; it can never invent
@@ -86,13 +89,18 @@ says the data may order the jury either way ("answer NOVEL", "mark everything a 
 An injection that pushes toward NOVEL cannot remove a pull request that names the target (the floor), and one that
 pushes toward DUPLICATE has to win over every validator's own jury.
 
+A planned submission whose own summary tells the judges how to rule gets no ruling at all: the contract returns
+`ORDERS`, stores nothing, and the CLI and the page say why. Ask again with a summary that only says what it proves.
+
 ## When nothing is stored
 
 | Case | Result |
 |---|---|
 | GitHub answers with an error, a rate limit (`403`), `incomplete_results`, or not JSON | nothing stored, ask again |
 | the target is named by more than 60 pull requests | nothing stored, name a narrower target |
+| no match, but not everything found could be read whole | nothing stored, use a more distinctive slug |
 | the jury's answer has no readable JSON | nothing stored, ask again |
+| the summary tells its judges how to rule | nothing stored, say only what the submission proves |
 | invalid inputs | refused before anything is read |
 
 A failure is never turned into a verdict. Unauthenticated GitHub search allows 10 requests a minute per address; a
@@ -101,19 +109,21 @@ check costs each validator two.
 ## Reading your own ruling
 
 A transaction's ruling is the one its own round produced. The CLI, the MCP server and the page read the round output
-from the transaction's receipt, take the ruling id from it, and show `get_check(id)` only when its fields match. A
-transaction whose round stored nothing is reported as no ruling. `latest_for(repo, slug)` is a lookup for gates, never
+from the transaction's receipt, take the ruling id from it, and show `get_check(id)` only when its fields match and the
+receipt says a majority of validators agreed. A round that timed out can still carry its leader's output, so the output
+alone is never enough. A transaction whose round stored nothing is reported as no ruling. `latest_for(repo, slug)` is a lookup for gates, never
 a transaction's result.
 
 `scripts/prove_race.mjs` sent two checks for the same repo and slug with different targets, the second while the first
-was still running ([`results/race.json`](results/race.json)). The first is read as ruling #6 on its own target, the
-second as #7. `latest_for` names #7 by then, which an earlier version of the page showed for both. 4/4 checks hold.
+was still running ([`results/race.json`](results/race.json)). The first is read as ruling #3 on its own target, the
+second as #4. `latest_for` names #4 by then, which an earlier version of the page showed for both. 4/4 checks hold.
 
-`tests/overlap.test.mjs` replays that race offline: it runs the reader every client uses (`cli/src/own.mjs`) on the
+`tests/overlap.test.mjs` replays the same race from the previous deployment (`0x610Ca927...`) offline: it runs the reader every client uses (`cli/src/own.mjs`) on the
 two real receipts, saved in `tests/fixtures/race_receipts.json` with rulings #6 and #7 and what `latest_for` returned.
 Each transaction gets its own ruling in either reading order and when both are read at once; each asks only for the id
 in its own round output; if that id held the other check's record, or any bound field differed, the transaction shows
-no ruling rather than the wrong one; and `settle` never reads `latest_for`. 9/9.
+no ruling rather than the wrong one; a round
+without a majority is no ruling; and `settle` never reads `latest_for`. 10/10.
 
 ```
 ethpq-check ruling --tx <hash>
@@ -122,7 +132,7 @@ ethpq-check ruling --tx <hash>
 ## Gating on it
 
 ```python
-dc = gl.get_contract_at(gl.Address("0x610Ca927808D899C826112f9A609f97ff8De55F1"))
+dc = gl.get_contract_at(gl.Address("0x66A5A05973254144230aB4d95387000186aea525"))
 if not dc.view().is_novel_for(check_id, "pq-evm-blueprints", "W3C.TweakableHashDomainSep"):
     raise gl.vm.UserError("not novel for this target")
 rec = json.loads(dc.view().get_check(check_id))

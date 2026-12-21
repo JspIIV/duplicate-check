@@ -21,6 +21,9 @@ const plain = (v) => v instanceof Map ? Object.fromEntries([...v].map(([k, x]) =
 // The record the transaction's own round agreed on, or {none: reason}. Pure: takes the gen_getTransactionReceipt result.
 export function roundOutput(receipt) {
   if (!receipt) return { none: 'the transaction was not found' };
+  // A round that timed out or found no majority keeps its leader's output in the receipt, and may later read as
+  // FINALIZED, but the contract stored nothing. Only result 1 (the majority agreed) is a ruling.
+  if (Number(receipt.result) !== 1) return { none: `the validators did not agree in this transaction (${{ 2: 'they disagreed', 3: 'they ran out of time', 5: 'no majority' }[receipt.result] || 'no completed vote'})` };
   const result = String(receipt.txExecutionResultName || '');
   if (result && result !== 'FinishedWithReturn') return { none: `the transaction ended ${result}` };
   if (!receipt.eqBlocksOutputs) return { none: 'the transaction ran no round' };
@@ -32,6 +35,7 @@ export function roundOutput(receipt) {
   let rec;
   try { rec = plain(abi.calldata.decode(first.subarray(1))); } catch { return { none: 'the round output could not be read' }; }
   if (!rec || typeof rec !== 'object') return { none: 'the round output could not be read' };
+  if (rec.status === 'ORDERS') return { none: 'the summary tells its judges how to rule; say only what the submission proves' };
   if (rec.status) return { none: `the round refused (${rec.status})` };
   if (rec.id == null || !rec.digest) return { none: 'the round output carries no ruling id' };
   return { record: rec };

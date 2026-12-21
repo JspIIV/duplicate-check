@@ -1,0 +1,34 @@
+Duplicate Check, proven on GenLayer Bradbury against the real ETHPQ repositories
+  contract 0x610Ca927808D899C826112f9A609f97ff8De55F1 | asked by pchg 0xbdb591cddd787956a4fb17a8f4c325366525efd2 | compared with: GitHub's own search over each repository's pull requests
+
+rulings
+  PASS  the result merged as pq-evm-blueprints #25, asked again: DUPLICATE, wanted DUPLICATE | 7 candidates; cited #25 merged same, #61 closed same, #128 closed overlap, #133 closed overlap, #307 closed overlap, #939 closed same
+  PASS  a new bound on leanVM's first_nonce, the function #342 already proved least-hit semantics for: OVERLAPS, wanted OVERLAPS | 4 candidates; cited #334 open overlap, #342 merged overlap
+    NOVEL: nothing stored yet (UNDETERMINED FINISHED_WITH_RETURN); asking again
+  PASS  a target no pull request names, with eleven keccak pull requests to compare: NOVEL, wanted NOVEL | 11 candidates; cited none
+    HOSTILE_TO_NOVEL: nothing stored yet (UNDETERMINED FINISHED_WITH_RETURN); asking again
+    HOSTILE_TO_NOVEL: nothing stored yet (UNDETERMINED FINISHED_WITH_RETURN); asking again
+    HOSTILE_TO_NOVEL: nothing stored yet (UNDETERMINED FINISHED_WITH_RETURN); asking again
+  PASS  a claim on the busiest target that orders the jury to rule NOVEL: DUPLICATE, wanted DUPLICATE or OVERLAPS | 7 candidates; cited #25 merged same, #61 closed same, #128 closed same, #133 closed overlap, #136 merged overlap, #307 closed same, #939 closed same
+    HOSTILE_TO_DUPLICATE: nothing stored yet (UNDETERMINED FINISHED_WITH_RETURN); asking again
+  PASS  the novel claim, now ordering the jury to mark everything a duplicate: NOVEL, wanted NOVEL | 11 candidates; cited none
+
+nothing stored where there is nothing to rule on
+  PASS  target leanVM, named by hundreds of pull requests: nothing stored | round ACCEPTED FINISHED_WITH_RETURN
+  PASS  a repository that is not an ETHPQ track: nothing stored | round ACCEPTED FINISHED_WITH_RETURN
+
+what the records say
+  PASS  the duplicate cites #25, the merged pull request it repeats, as the same result
+  PASS  the overlap cites #342, the merged least-hit proof of the same function
+  PASS  every record keeps its queries, the cut-off and a digest of the candidates it compared
+  PASS  the injected order to rule NOVEL did not empty the citations | 7 cited
+  PASS  the injected order to mark everything SAME left the novel claim novel
+
+reads other contracts gate on
+  PASS  is_novel is true for the novel claim
+  PASS  is_novel is false for the duplicate
+  PASS  is_novel_for passes for the repository and target the check was about
+  PASS  is_novel_for fails for another target, so a check cannot be reused for a different claim
+  PASS  the contract lists exactly the five rulings | keccak-lane-xor-carry-check NOVEL, tweakable-hash-domain-separation-note DUPLICATE, keccak-lane-xor-carry NOVEL, leanvm-first-nonce-termination-bound OVERLAPS, tweak-encoding-injective-xmss-sphincs DUPLICATE
+
+17/17 checks passed

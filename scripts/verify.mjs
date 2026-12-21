@@ -24,14 +24,16 @@ console.log('source   local sha256', sha(local));
 console.log('source   chain sha256', sha(chain.replace(/\r\n/g, '\n')), matches ? 'MATCH' : 'DIFFERENT');
 
 const rows = [{ label: 'deploy', hash: deployment.tx }, ...proof.txs];
+// A round that timed out later reads as FINALIZED too, so the vote result decides: 1 is a majority that agreed.
 let finalized = 0, accepted = 0, other = 0;
-for (const row of rows) {
-  const tx = await c.getTransaction({ hash: row.hash });
+const txs = await Promise.all(rows.map((row) => c.getTransaction({ hash: row.hash })));
+for (const [i, row] of rows.entries()) {
+  const tx = txs[i];
   const state = `${tx.statusName} ${tx.txExecutionResultName || ''}`;
-  if (tx.statusName === 'FINALIZED') finalized++; else if (tx.statusName === 'ACCEPTED') accepted++; else other++;
+  if (Number(tx.result) !== 1) other++; else if (tx.statusName === 'FINALIZED') finalized++; else if (tx.statusName === 'ACCEPTED') accepted++; else other++;
   console.log(`  ${state.padEnd(38)} ${row.hash}  ${row.label}`);
 }
-console.log(`${rows.length} transactions: ${finalized} finalized, ${accepted} accepted and not yet final, ${other} neither (a retried send)`);
+console.log(`${rows.length} transactions: ${finalized} finalized, ${accepted} accepted and not yet final, ${other} without a majority (nothing stored, sent again)`);
 fs.writeFileSync(path.join(ROOT, 'results', 'finality.json'), JSON.stringify({
   checked_at: new Date().toISOString(), contract: proof.court, source_sha256: sha(local), source_matches_chain: matches,
   finalized, accepted, other, total: rows.length,

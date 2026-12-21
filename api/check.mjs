@@ -8,7 +8,7 @@ import { formatEther } from 'ethers';
 import { client, fees, reader } from '../scripts/net.mjs';
 import DEP from '../deployment.json' with { type: 'json' };
 
-const REPOS = ['verified-ethereum', 'pq-evm-blueprints', 'keccak-proving'];
+const REPOS = ['verified-ethereum', 'pq-evm-blueprints', 'keccak-proving', 'post-quantum-signatures', 'pq-ratchets'];
 const PER_IP = 4, WINDOW = 3600e3, FLOOR = 50_000_000_000_000_000n; // 4 an hour from one address; stop below 0.05 GEN
 const seen = new Map();
 const gl = process.env.RELAY_KEY ? client(process.env.RELAY_KEY) : null;

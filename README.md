@@ -118,7 +118,8 @@ a transaction's result.
 was still running ([`results/race.json`](results/race.json)). The first is read as ruling #3 on its own target, the
 second as #4. `latest_for` names #4 by then, which an earlier version of the page showed for both. 4/4 checks hold.
 
-`tests/overlap.test.mjs` replays the same race from the previous deployment (`0x610Ca927...`) offline: it runs the reader every client uses (`cli/src/own.mjs`) on the
+`tests/overlap.test.mjs` replays the same race from the previous deployment (`0x610Ca927...`) offline: it runs the
+reader every client uses (`cli/src/own.mjs`) on the
 two real receipts, saved in `tests/fixtures/race_receipts.json` with rulings #6 and #7 and what `latest_for` returned.
 Each transaction gets its own ruling in either reading order and when both are read at once; each asks only for the id
 in its own round output; if that id held the other check's record, or any bound field differed, the transaction shows

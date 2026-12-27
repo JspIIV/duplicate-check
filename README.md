@@ -17,8 +17,8 @@ stored on chain with the pull requests it relied on:
 Other contracts and tools gate on it: `is_novel(id)`, or `is_novel_for(id, repo, target)`, which is true only for a
 NOVEL ruling about that exact repository and target.
 
-- Contract: `0x66A5A05973254144230aB4d95387000186aea525` on GenLayer Bradbury (Phase 3),
-  [explorer](https://scan.bradbury.genlayer.com/address/0x66A5A05973254144230aB4d95387000186aea525)
+- Contract: `0xdbD26D7f83043cfD2b7c92d9Ed7e21140bF3078d` on GenLayer Bradbury (Phase 3),
+  [explorer](https://scan.bradbury.genlayer.com/address/0xdbD26D7f83043cfD2b7c92d9Ed7e21140bF3078d)
 - Page: `docs/index.html` (reads with no wallet; asking needs a wallet on GenLayer Bradbury)
 - Proof: `results/proof.json`, run with `node scripts/prove.mjs`; anyone can check it with `node scripts/verify.mjs`
 
@@ -91,6 +91,7 @@ pushes toward DUPLICATE has to win over every validator's own jury.
 
 A planned submission whose own summary tells the judges how to rule gets no ruling at all: the contract returns
 `ORDERS`, stores nothing, and the CLI and the page say why. Ask again with a summary that only says what it proves.
+The check runs in every round, also when the searches find no pull request to compare the claim with.
 
 ## When nothing is stored
 
@@ -133,7 +134,7 @@ ethpq-check ruling --tx <hash>
 ## Gating on it
 
 ```python
-dc = gl.get_contract_at(gl.Address("0x66A5A05973254144230aB4d95387000186aea525"))
+dc = gl.get_contract_at(gl.Address("0xdbD26D7f83043cfD2b7c92d9Ed7e21140bF3078d"))
 if not dc.view().is_novel_for(check_id, "pq-evm-blueprints", "W3C.TweakableHashDomainSep"):
     raise gl.vm.UserError("not novel for this target")
 rec = json.loads(dc.view().get_check(check_id))

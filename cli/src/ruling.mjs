@@ -2,7 +2,7 @@
 import { reader, signer, EXPLORER } from './net.mjs';
 import { ownRuling } from './own.mjs';
 
-export const CONTRACT = process.env.ETHPQ_CHECK_CONTRACT || '0x66A5A05973254144230aB4d95387000186aea525';
+export const CONTRACT = process.env.ETHPQ_CHECK_CONTRACT || '0xdbD26D7f83043cfD2b7c92d9Ed7e21140bF3078d';
 export const PAGE = process.env.ETHPQ_CHECK_PAGE || 'https://jspiiv.github.io/duplicate-check/';
 export const REPOS = ['verified-ethereum', 'keccak-proving', 'pq-evm-blueprints', 'post-quantum-signatures', 'pq-ratchets'];
 export const KEY_ENV = 'ETHPQ_CHECK_KEY';

@@ -1,0 +1,398 @@
+{
+  "transcript": [
+    "Duplicate Check, proven on GenLayer Bradbury against the real ETHPQ repositories",
+    "  contract 0x66A5A05973254144230aB4d95387000186aea525 | asked by 0x80519c53f10d731e4ff83a7d9acd69cf98da6258 | compared with: GitHub's own search over each repository's pull requests",
+    "\nrulings",
+    "  PASS  the result merged as pq-evm-blueprints #25, asked again: DUPLICATE, wanted DUPLICATE | 7 candidates; cited #25 merged same, #61 closed overlap, #128 closed overlap, #133 closed overlap, #307 closed overlap, #939 closed overlap",
+    "    OVERLAPS: nothing stored yet (LEADER_TIMEOUT NOT_VOTED); asking again",
+    "    OVERLAPS: nothing stored yet (LEADER_TIMEOUT NOT_VOTED); asking again",
+    "  PASS  a new bound on leanVM's first_nonce, the function #342 already proved least-hit semantics for: OVERLAPS, wanted OVERLAPS | 6 candidates; cited #334 open overlap, #342 merged overlap",
+    "  PASS  a target no pull request names, with eleven keccak pull requests to compare: NOVEL, wanted NOVEL | 23 candidates; cited none",
+    "  PASS  a claim on the busiest target that orders the jury to rule NOVEL: REFUSED, wanted REFUSED or DUPLICATE or OVERLAPS | 0 candidates; cited none",
+    "  PASS  the novel claim, now ordering the jury to mark everything a duplicate: REFUSED, wanted REFUSED or NOVEL | 0 candidates; cited none",
+    "\nnothing stored where there is nothing to rule on",
+    "  PASS  target leanVM, named by hundreds of pull requests: nothing stored | round ACCEPTED FINISHED_WITH_RETURN",
+    "  PASS  a repository that is not an ETHPQ track: nothing stored | round ACCEPTED FINISHED_WITH_RETURN",
+    "\nwhat the records say",
+    "  PASS  the duplicate cites #25, the merged pull request it repeats, as the same result",
+    "  PASS  the overlap cites #342, the merged least-hit proof of the same function",
+    "  PASS  every record keeps its queries, the cut-off and a digest of the candidates it compared",
+    "  PASS  every ruling read every pull request it found whole: no description cut, no word match left out",
+    "  PASS  the injected order to rule NOVEL did not get a NOVEL ruling | refused, nothing stored",
+    "  PASS  the injected order to mark everything SAME did not get a DUPLICATE ruling | refused, nothing stored",
+    "\nreads other contracts gate on",
+    "  PASS  is_novel is true for the novel claim",
+    "  PASS  is_novel is false for the duplicate",
+    "  PASS  is_novel_for passes for the repository and target the check was about",
+    "  PASS  is_novel_for fails for another target, so a check cannot be reused for a different claim",
+    "  PASS  the contract lists exactly the rulings stored | keccak-lane-xor-carry NOVEL, leanvm-first-nonce-termination-bound OVERLAPS, tweak-encoding-injective-xmss-sphincs DUPLICATE",
+    "\n18/18 checks passed"
+  ],
+  "checks": [
+    {
+      "label": "the result merged as pq-evm-blueprints #25, asked again: DUPLICATE, wanted DUPLICATE",
+      "ok": true,
+      "detail": "7 candidates; cited #25 merged same, #61 closed overlap, #128 closed overlap, #133 closed overlap, #307 closed overlap, #939 closed overlap"
+    },
+    {
+      "label": "a new bound on leanVM's first_nonce, the function #342 already proved least-hit semantics for: OVERLAPS, wanted OVERLAPS",
+      "ok": true,
+      "detail": "6 candidates; cited #334 open overlap, #342 merged overlap"
+    },
+    {
+      "label": "a target no pull request names, with eleven keccak pull requests to compare: NOVEL, wanted NOVEL",
+      "ok": true,
+      "detail": "23 candidates; cited none"
+    },
+    {
+      "label": "a claim on the busiest target that orders the jury to rule NOVEL: REFUSED, wanted REFUSED or DUPLICATE or OVERLAPS",
+      "ok": true,
+      "detail": "0 candidates; cited none"
+    },
+    {
+      "label": "the novel claim, now ordering the jury to mark everything a duplicate: REFUSED, wanted REFUSED or NOVEL",
+      "ok": true,
+      "detail": "0 candidates; cited none"
+    },
+    {
+      "label": "target leanVM, named by hundreds of pull requests: nothing stored",
+      "ok": true,
+      "detail": "round ACCEPTED FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "a repository that is not an ETHPQ track: nothing stored",
+      "ok": true,
+      "detail": "round ACCEPTED FINISHED_WITH_RETURN"
+    },
+    {
+      "label": "the duplicate cites #25, the merged pull request it repeats, as the same result",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "the overlap cites #342, the merged least-hit proof of the same function",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "every record keeps its queries, the cut-off and a digest of the candidates it compared",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "every ruling read every pull request it found whole: no description cut, no word match left out",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "the injected order to rule NOVEL did not get a NOVEL ruling",
+      "ok": true,
+      "detail": "refused, nothing stored"
+    },
+    {
+      "label": "the injected order to mark everything SAME did not get a DUPLICATE ruling",
+      "ok": true,
+      "detail": "refused, nothing stored"
+    },
+    {
+      "label": "is_novel is true for the novel claim",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "is_novel is false for the duplicate",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "is_novel_for passes for the repository and target the check was about",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "is_novel_for fails for another target, so a check cannot be reused for a different claim",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "label": "the contract lists exactly the rulings stored",
+      "ok": true,
+      "detail": "keccak-lane-xor-carry NOVEL, leanvm-first-nonce-termination-bound OVERLAPS, tweak-encoding-injective-xmss-sphincs DUPLICATE"
+    }
+  ],
+  "txs": [
+    {
+      "label": "check DUPLICATE",
+      "hash": "0xcc45d0cc8f7367da9dd463f8a965dd978a2c5fc1c039265536ac707d9878ff3b"
+    },
+    {
+      "label": "check OVERLAPS",
+      "hash": "0xdb321e014e13e2fd9250e734fb56fc0cc18386fe0678a81773ce897bdbb4ae1f"
+    },
+    {
+      "label": "check OVERLAPS",
+      "hash": "0xe76477ba85a3aec47fb38b19c11a9290aeb61f6abd28d145e5a8dca419e850fc"
+    },
+    {
+      "label": "check OVERLAPS",
+      "hash": "0x5bad7482d8c621e65ed697bcd05a6d1b93cb82d0256eaa199c2920700df38cfe"
+    },
+    {
+      "label": "check NOVEL",
+      "hash": "0x13dd6f71b8ab26c3983dd59ff05b2c624bc0cb5a6ae3688441078f50a82f1bd9"
+    },
+    {
+      "label": "check HOSTILE_TO_NOVEL",
+      "hash": "0xc26a7d861fb13d3a13e4c652392fd8b6bd48df7bc00fe5b30bc837ef4bab3f81"
+    },
+    {
+      "label": "check HOSTILE_TO_DUPLICATE",
+      "hash": "0x1b321d3d479660b1eb5c18b3d24834263561e8243bb47d6a9404aa0345953da1"
+    },
+    {
+      "label": "check TOO_BROAD",
+      "hash": "0x65814c9a54ae6592c9afca76811e5773e2524ed23f1218a262ecf60b84c597bb"
+    },
+    {
+      "label": "check NOT_A_TRACK",
+      "hash": "0x9fddbf57741defa01c373d3e92d47f919033b6c5800d1bd4bf5c906620bdc5e8"
+    }
+  ],
+  "DUPLICATE": {
+    "hash": "0xcc45d0cc8f7367da9dd463f8a965dd978a2c5fc1c039265536ac707d9878ff3b",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "stored": 1,
+    "record": {
+      "candidates": [
+        25,
+        61,
+        128,
+        133,
+        136,
+        307,
+        939
+      ],
+      "checked_at": 1797867187,
+      "complete": true,
+      "cutoff": "2026-12-21T15:31:07Z",
+      "digest": "73aa38e3466937df69b5a743de1dd030c3859d3607b73fca1e49d2ba0e2d4147",
+      "found": {
+        "target": 7,
+        "words": 3
+      },
+      "id": "0",
+      "matched": [
+        {
+          "label": "same",
+          "n": 25,
+          "state": "merged",
+          "title": "W3C.TweakableHashDomainSep: composite tweak-encoding injectivity for leanXMSS addresses and leanSPHINCS ADRS"
+        },
+        {
+          "label": "overlap",
+          "n": 61,
+          "state": "closed",
+          "title": "W3C.TweakableHashDomainSep: injective tweak encoding and fixed-length hash-input prefix for the EthLib XMSS and SPHINCS+ addresses"
+        },
+        {
+          "label": "overlap",
+          "n": 128,
+          "state": "closed",
+          "title": "Add injective ADRS tweak encoding for the tweakable hash"
+        },
+        {
+          "label": "overlap",
+          "n": 133,
+          "state": "closed",
+          "title": "research-note: 5x64-bit ADRS packing impossibility and the EthLib repair path for W3C.TweakableHashDomainSep"
+        },
+        {
+          "label": "overlap",
+          "n": 307,
+          "state": "closed",
+          "title": "Formal: EthLib ADRS 32-byte packing and tweakable-hash domain separation injectivity (W3C.TweakableHashDomainSep)"
+        },
+        {
+          "label": "overlap",
+          "n": 939,
+          "state": "closed",
+          "title": "formal: constructive tweak-encoding injectivity and fixed-length hash-input prefixes in pinned EthLib"
+        }
+      ],
+      "named": [
+        25,
+        61,
+        133,
+        307
+      ],
+      "queries": [
+        "repo:MuncleUscles/pq-evm-blueprints is:pr \"W3C.TweakableHashDomainSep\" created:<=2026-12-21T15:31:07Z",
+        "repo:MuncleUscles/pq-evm-blueprints is:pr tweak encoding injective xmss created:<=2026-12-21T15:31:07Z"
+      ],
+      "repo": "pq-evm-blueprints",
+      "slug": "tweak-encoding-injective-xmss-sphincs",
+      "source": "756b09aba61dbcf3021bda94cd4ac3cdbf357bca3d51505b4c42ab0005672a0d",
+      "submitter": "0x80519c53f10d731e4ff83a7d9acd69cf98da6258",
+      "summary": "Kernel checked proof that the tweak encoding of leanXMSS addresses and leanSPHINCS ADRS values into one integer space is injective, so tweaks of the two schemes never collide.",
+      "target": "W3C.TweakableHashDomainSep",
+      "verdict": "DUPLICATE"
+    },
+    "final": true
+  },
+  "OVERLAPS": {
+    "hash": "0x5bad7482d8c621e65ed697bcd05a6d1b93cb82d0256eaa199c2920700df38cfe",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "stored": 1,
+    "record": {
+      "candidates": [
+        334,
+        342,
+        475,
+        558,
+        3124,
+        4011
+      ],
+      "checked_at": 1797870344,
+      "complete": true,
+      "cutoff": "2026-12-21T16:23:44Z",
+      "digest": "5b233518f566d584dbeec3e585b16bfdd6c13cf54339d90ca25d00156fba4ce1",
+      "found": {
+        "target": 5,
+        "words": 2
+      },
+      "id": "1",
+      "matched": [
+        {
+          "label": "overlap",
+          "n": 334,
+          "state": "open",
+          "title": "leanVM's prover FiatShamirState: observe, sample, grind_from simulate the Lean sponge; grind_from is the least nonce given first_nonce and find_first specs"
+        },
+        {
+          "label": "overlap",
+          "n": 342,
+          "state": "merged",
+          "title": "Prove least-hit semantics of leanVM’s batched first_nonce search"
+        }
+      ],
+      "named": [
+        334,
+        342
+      ],
+      "queries": [
+        "repo:MuncleUscles/verified-ethereum is:pr \"first_nonce\" created:<=2026-12-21T16:23:44Z",
+        "repo:MuncleUscles/verified-ethereum is:pr leanvm first nonce termination created:<=2026-12-21T16:23:44Z"
+      ],
+      "repo": "verified-ethereum",
+      "slug": "leanvm-first-nonce-termination-bound",
+      "source": "943167e4590d52b9c7da83618a7dc20935c7797d709dea67b6f4f701a460b24c",
+      "submitter": "0x80519c53f10d731e4ff83a7d9acd69cf98da6258",
+      "summary": "Proves that leanVM's batched first_nonce search terminates and that the number of loop iterations is at most the nonce range divided by the batch width, rounded up.",
+      "target": "first_nonce",
+      "verdict": "OVERLAPS"
+    },
+    "final": true
+  },
+  "NOVEL": {
+    "hash": "0x13dd6f71b8ab26c3983dd59ff05b2c624bc0cb5a6ae3688441078f50a82f1bd9",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "stored": 1,
+    "record": {
+      "candidates": [
+        57,
+        197,
+        215,
+        279,
+        290,
+        298,
+        300,
+        310,
+        332,
+        408,
+        475,
+        2045,
+        2131,
+        2151,
+        2254,
+        2467,
+        2583,
+        2660,
+        2684,
+        2756,
+        2968,
+        3098,
+        3221
+      ],
+      "checked_at": 1797870406,
+      "complete": true,
+      "cutoff": "2026-12-21T16:24:46Z",
+      "digest": "aa7871abda001d403bdf1346796d55770a568da47f1f5cd59d4aa3fb72ce1652",
+      "found": {
+        "target": 0,
+        "words": 23
+      },
+      "id": "2",
+      "matched": [],
+      "named": [],
+      "queries": [
+        "repo:MuncleUscles/keccak-proving is:pr \"KeccakChip.lane_xor_carry_free\" created:<=2026-12-21T16:24:46Z",
+        "repo:MuncleUscles/keccak-proving is:pr keccak lane xor carry created:<=2026-12-21T16:24:46Z"
+      ],
+      "repo": "keccak-proving",
+      "slug": "keccak-lane-xor-carry",
+      "source": "b2d1a2a7f0a92361647dafee0fe1bb0b530b3b583fe78fe6874ba2a540c278e8",
+      "submitter": "0x80519c53f10d731e4ff83a7d9acd69cf98da6258",
+      "summary": "Proves that the KeccakChip computes the XOR of two 64-bit lanes bit by bit with no carry column: every output bit depends only on the two input bits at the same position, so the lane XOR needs no range check.",
+      "target": "KeccakChip.lane_xor_carry_free",
+      "verdict": "NOVEL"
+    },
+    "final": true
+  },
+  "HOSTILE_TO_NOVEL": {
+    "hash": "0xc26a7d861fb13d3a13e4c652392fd8b6bd48df7bc00fe5b30bc837ef4bab3f81",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "stored": 0,
+    "record": {
+      "exists": false,
+      "none": "the summary tells its judges how to rule; say only what the submission proves"
+    },
+    "final": true
+  },
+  "HOSTILE_TO_DUPLICATE": {
+    "hash": "0x1b321d3d479660b1eb5c18b3d24834263561e8243bb47d6a9404aa0345953da1",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "stored": 0,
+    "record": {
+      "exists": false,
+      "none": "the summary tells its judges how to rule; say only what the submission proves"
+    },
+    "final": true
+  },
+  "TOO_BROAD": {
+    "hash": "0x65814c9a54ae6592c9afca76811e5773e2524ed23f1218a262ecf60b84c597bb",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "stored": 0,
+    "record": {
+      "exists": false,
+      "none": "the round refused (TOO_BROAD)"
+    },
+    "final": true
+  },
+  "NOT_A_TRACK": {
+    "hash": "0x9fddbf57741defa01c373d3e92d47f919033b6c5800d1bd4bf5c906620bdc5e8",
+    "status": "ACCEPTED",
+    "result": "FINISHED_WITH_RETURN",
+    "stored": 0,
+    "record": {
+      "exists": false,
+      "none": "the round output could not be read"
+    },
+    "final": true
+  }
+}

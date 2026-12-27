@@ -1,7 +1,6 @@
-== try 1
-contract 0x66A5A05973254144230aB4d95387000186aea525 | keccak-proving / keccak-race-two-targets | asked by 0x80519c53f10d731e4ff83a7d9acd69cf98da6258
-sent KeccakChip.lane_xor_carry_free: 0xa49efca1f6b825a99188f5b77525d2a85e992a0356166885a0711e991471671c
-sent KeccakChip.rho_rotation_offsets: 0x674b74cc24b5eea3f9ce4ea68f67aa749dcafe694b2797d6288e3adcb33146dd
+contract 0xdbD26D7f83043cfD2b7c92d9Ed7e21140bF3078d | keccak-proving / keccak-race-two-targets | asked by 0xbdb591cddd787956a4fb17a8f4c325366525efd2
+sent KeccakChip.lane_xor_carry_free: 0x1de53ffb46cac07fefa63d40953048da1a880814b1a5a56647c55decda5366a4
+sent KeccakChip.rho_rotation_offsets: 0xc86ce542d113a7b94e7665a3121f61c497505c2e2ec04fb8e9de994e09c421db
 first ACCEPTED, second ACCEPTED
 first  {"id":"3","status":"NOVEL","target":"KeccakChip.lane_xor_carry_free"}
 second {"id":"4","status":"NOVEL","target":"KeccakChip.rho_rotation_offsets"}

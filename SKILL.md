@@ -9,7 +9,7 @@ description: Before opening an ETHPQ research pull request, ask GenLayer whether
 
 | What | Value |
 |---|---|
-| Contract | `0x66A5A05973254144230aB4d95387000186aea525` |
+| Contract | `0xdbD26D7f83043cfD2b7c92d9Ed7e21140bF3078d` |
 | Network | GenLayer Bradbury, Phase 3 |
 | Reads | `https://rpc.bradbury.genlayer.com` |
 | Sends | `https://rpc.testnet-chain.genlayer.com` |

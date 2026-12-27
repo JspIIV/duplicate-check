@@ -1,9 +1,9 @@
 {
-  "contract": "0x66A5A05973254144230aB4d95387000186aea525",
+  "contract": "0xdbD26D7f83043cfD2b7c92d9Ed7e21140bF3078d",
   "repo": "keccak-proving",
   "slug": "keccak-race-two-targets",
   "first": {
-    "tx": "0xa49efca1f6b825a99188f5b77525d2a85e992a0356166885a0711e991471671c",
+    "tx": "0x1de53ffb46cac07fefa63d40953048da1a880814b1a5a56647c55decda5366a4",
     "status": "ACCEPTED",
     "ruling": {
       "status": "NOVEL",
@@ -14,15 +14,15 @@
       "target": "KeccakChip.lane_xor_carry_free",
       "matched": [],
       "compared": 0,
-      "cutoff": "2026-12-21T16:31:04Z",
-      "checked_at": 1797870784,
-      "submitter": "0x80519c53f10d731e4ff83a7d9acd69cf98da6258",
-      "ruling_url": "https://scan.bradbury.genlayer.com/address/0x66A5A05973254144230aB4d95387000186aea525",
-      "tx": "0xa49efca1f6b825a99188f5b77525d2a85e992a0356166885a0711e991471671c"
+      "cutoff": "2026-12-27T13:57:13Z",
+      "checked_at": 1798379953,
+      "submitter": "0xbdb591cddd787956a4fb17a8f4c325366525efd2",
+      "ruling_url": "https://scan.bradbury.genlayer.com/address/0xdbD26D7f83043cfD2b7c92d9Ed7e21140bF3078d",
+      "tx": "0x1de53ffb46cac07fefa63d40953048da1a880814b1a5a56647c55decda5366a4"
     }
   },
   "second": {
-    "tx": "0x674b74cc24b5eea3f9ce4ea68f67aa749dcafe694b2797d6288e3adcb33146dd",
+    "tx": "0xc86ce542d113a7b94e7665a3121f61c497505c2e2ec04fb8e9de994e09c421db",
     "status": "ACCEPTED",
     "ruling": {
       "status": "NOVEL",
@@ -33,19 +33,19 @@
       "target": "KeccakChip.rho_rotation_offsets",
       "matched": [],
       "compared": 0,
-      "cutoff": "2026-12-21T16:31:21Z",
-      "checked_at": 1797870801,
-      "submitter": "0x80519c53f10d731e4ff83a7d9acd69cf98da6258",
-      "ruling_url": "https://scan.bradbury.genlayer.com/address/0x66A5A05973254144230aB4d95387000186aea525",
-      "tx": "0x674b74cc24b5eea3f9ce4ea68f67aa749dcafe694b2797d6288e3adcb33146dd"
+      "cutoff": "2026-12-27T13:57:30Z",
+      "checked_at": 1798379970,
+      "submitter": "0xbdb591cddd787956a4fb17a8f4c325366525efd2",
+      "ruling_url": "https://scan.bradbury.genlayer.com/address/0xdbD26D7f83043cfD2b7c92d9Ed7e21140bF3078d",
+      "tx": "0xc86ce542d113a7b94e7665a3121f61c497505c2e2ec04fb8e9de994e09c421db"
     }
   },
   "latest_for": {
     "candidates": [],
-    "checked_at": 1797870801,
+    "checked_at": 1798379970,
     "complete": true,
-    "cutoff": "2026-12-21T16:31:21Z",
-    "digest": "8083d826d7da83a469d73ab202174a3a4b5f00b866d5e0490071cf40448160c7",
+    "cutoff": "2026-12-27T13:57:30Z",
+    "digest": "dc556525d1af13e5485190a523aa1e42b0c27ba8071490dea55a3287fb401b59",
     "found": {
       "target": 0,
       "words": 0
@@ -54,13 +54,13 @@
     "matched": [],
     "named": [],
     "queries": [
-      "repo:MuncleUscles/keccak-proving is:pr \"KeccakChip.rho_rotation_offsets\" created:<=2026-12-21T16:31:21Z",
-      "repo:MuncleUscles/keccak-proving is:pr keccak race two targets created:<=2026-12-21T16:31:21Z"
+      "repo:MuncleUscles/keccak-proving is:pr \"KeccakChip.rho_rotation_offsets\" created:<=2026-12-27T13:57:30Z",
+      "repo:MuncleUscles/keccak-proving is:pr keccak race two targets created:<=2026-12-27T13:57:30Z"
     ],
     "repo": "keccak-proving",
     "slug": "keccak-race-two-targets",
     "source": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-    "submitter": "0x80519c53f10d731e4ff83a7d9acd69cf98da6258",
+    "submitter": "0xbdb591cddd787956a4fb17a8f4c325366525efd2",
     "summary": "Proves that the rho step of the KeccakChip rotates each of the 25 lanes by exactly the offset in the Keccak specification table.",
     "target": "KeccakChip.rho_rotation_offsets",
     "verdict": "NOVEL"
@@ -88,9 +88,9 @@
     }
   ],
   "transcript": [
-    "contract 0x66A5A05973254144230aB4d95387000186aea525 | keccak-proving / keccak-race-two-targets | asked by 0x80519c53f10d731e4ff83a7d9acd69cf98da6258",
-    "sent KeccakChip.lane_xor_carry_free: 0xa49efca1f6b825a99188f5b77525d2a85e992a0356166885a0711e991471671c",
-    "sent KeccakChip.rho_rotation_offsets: 0x674b74cc24b5eea3f9ce4ea68f67aa749dcafe694b2797d6288e3adcb33146dd",
+    "contract 0xdbD26D7f83043cfD2b7c92d9Ed7e21140bF3078d | keccak-proving / keccak-race-two-targets | asked by 0xbdb591cddd787956a4fb17a8f4c325366525efd2",
+    "sent KeccakChip.lane_xor_carry_free: 0x1de53ffb46cac07fefa63d40953048da1a880814b1a5a56647c55decda5366a4",
+    "sent KeccakChip.rho_rotation_offsets: 0xc86ce542d113a7b94e7665a3121f61c497505c2e2ec04fb8e9de994e09c421db",
     "first ACCEPTED, second ACCEPTED",
     "first  {\"id\":\"3\",\"status\":\"NOVEL\",\"target\":\"KeccakChip.lane_xor_carry_free\"}",
     "second {\"id\":\"4\",\"status\":\"NOVEL\",\"target\":\"KeccakChip.rho_rotation_offsets\"}",
